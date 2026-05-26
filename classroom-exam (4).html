@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#5b5ef4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ClassRoom</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─── */
+:root{
+  --ink:#111827;--ink2:#6b7280;--ink3:#9ca3af;
+  --surface:#ffffff;--surface2:#f9fafb;--surface3:#f3f4f6;
+  --border:#e5e7eb;--border2:#d1d5db;
+  --primary:#5b5ef4;--primary-dim:#eef0ff;--primary-dark:#4547d0;
+  --green:#16a34a;--green-dim:#dcfce7;
+  --amber:#d97706;--amber-dim:#fef3c7;
+  --red:#dc2626;--red-dim:#fee2e2;
+  --cyan:#0891b2;--cyan-dim:#cffafe;
+  --purple:#7c3aed;--purple-dim:#ede9fe;
+  --r4:4px;--r8:8px;--r12:12px;--r16:16px;--r20:20px;--r999:999px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 16px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.04);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06);
+}
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:'Noto Sans Thai','DM Sans',sans-serif;background:var(--surface2);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+input,select,textarea{font-size:16px!important}
+img,svg{display:block}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes slideSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ─── LAYOUT ─── */
+.page{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.page.active{display:flex}
+.page-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 120px}
+.anim{animation:fadeUp .28s cubic-bezier(.2,.8,.4,1) both}
+
+/* ─── TOPBAR ─── */
+.topbar-wrap{flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border)}
+.topbar{max-width:520px;margin:0 auto;padding:0 16px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.topbar-badge{width:38px;height:38px;border-radius:var(--r12);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.topbar-title{font-weight:800;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-sub{font-size:11px;color:var(--ink3);font-weight:500;margin-top:1px}
+
+/* ─── BOTTOM NAV — floating pill ─── */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:200;pointer-events:none}
+.bnav-inner{
+  max-width:520px;margin:0 auto;
+  display:flex;align-items:center;justify-content:center;
+  padding:10px 14px 20px;
+  pointer-events:none;
+}
+/* scrollable pill track */
+.bnav-track{
+  display:flex;align-items:center;gap:2px;
+  background:var(--surface);
+  border-radius:var(--r999);
+  padding:5px 6px;
+  box-shadow:0 8px 32px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.08);
+  border:1px solid var(--border);
+  overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  max-width:100%;
+  pointer-events:all;
+}
+.bnav-track::-webkit-scrollbar{display:none}
+.bnav-btn{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 10px;border-radius:var(--r999);
+  border:none;background:none;cursor:pointer;
+  transition:background .18s,transform .12s;
+  flex-shrink:0;min-width:52px;
+}
+.bnav-btn:active{transform:scale(.92)}
+.bnav-btn .nb-icon{font-size:20px;line-height:1;opacity:.5;transition:opacity .18s,transform .18s}
+.bnav-btn .nb-label{font-size:10px;font-weight:600;color:var(--ink3);white-space:nowrap;transition:color .18s}
+/* teacher active */
+.bnav-btn.on{background:var(--primary-dim)}
+.bnav-btn.on .nb-icon{opacity:1;transform:scale(1.1)}
+.bnav-btn.on .nb-label{color:var(--primary);font-weight:800}
+/* student active */
+.bnav-btn.s-on{background:var(--green-dim)}
+.bnav-btn.s-on .nb-icon{opacity:1;transform:scale(1.1)}
+.bnav-btn.s-on .nb-label{color:var(--green);font-weight:800}
+
+/* ─── CARDS ─── */
+.card{background:var(--surface);border-radius:var(--r16);border:1px solid var(--border);margin-bottom:12px;overflow:hidden}
+.card-body{padding:16px}
+.card-p12{padding:12px}
+
+/* ─── SECTION LABELS ─── */
+.section-label{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;margin-top:4px;padding:0 2px}
+
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:var(--r12);padding:0 18px;height:46px;font-weight:700;font-size:14px;cursor:pointer;transition:opacity .15s,transform .12s;font-family:inherit;width:100%;letter-spacing:.01em}
+.btn:active{transform:scale(.96);opacity:.88}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-amber{background:var(--amber);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-ghost{background:var(--surface3);color:var(--ink2)}
+.btn-outline{background:transparent;border:1.5px solid var(--border2);color:var(--ink2)}
+.btn-sheets{background:#1e7e34;color:#fff}
+.btn-sm{height:36px;padding:0 14px;font-size:13px;border-radius:var(--r8);width:auto}
+.btn-xs{height:30px;padding:0 11px;font-size:12px;border-radius:var(--r8);width:auto}
+
+/* ─── INPUTS ─── */
+.field{margin-bottom:14px}
+.field-label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.inp{width:100%;border:1.5px solid var(--border2);border-radius:var(--r12);padding:0 14px;height:46px;font-size:15px;outline:none;background:var(--surface);color:var(--ink);transition:border-color .15s}
+.inp:focus{border-color:var(--primary)}
+textarea.inp{height:auto;padding:12px 14px;resize:vertical;min-height:80px}
+select.inp{appearance:none;cursor:pointer}
+.inp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inp-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* ─── BADGES ─── */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--r999);font-size:12px;font-weight:600}
+.tag-green{background:var(--green-dim);color:#15803d}
+.tag-amber{background:var(--amber-dim);color:#92400e}
+.tag-red{background:var(--red-dim);color:#991b1b}
+.tag-primary{background:var(--primary-dim);color:var(--primary-dark)}
+.tag-gray{background:var(--surface3);color:var(--ink2)}
+.tag-purple{background:var(--purple-dim);color:var(--purple)}
+.tag-cyan{background:var(--cyan-dim);color:var(--cyan)}
+
+/* ─── STAT TILES ─── */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-tile{border-radius:var(--r16);padding:16px;cursor:pointer;transition:transform .12s}
+.stat-tile:active{transform:scale(.95)}
+.st-num{font-size:28px;font-weight:800;color:#fff;margin:6px 0 2px;line-height:1}
+.st-label{font-size:12px;color:rgba(255,255,255,.85);font-weight:500}
+.st-icon{font-size:26px;line-height:1}
+
+/* ─── QUICK ACTIONS ─── */
+.qa-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.qa-item{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r12);padding:14px 8px 12px;text-align:center;cursor:pointer;transition:transform .12s,border-color .15s;display:flex;flex-direction:column;align-items:center;gap:6px}
+.qa-item:active{transform:scale(.93)}
+.qa-item:hover{border-color:var(--border2)}
+.qa-icon{font-size:24px;line-height:1}
+.qa-label{font-size:11px;font-weight:700;color:var(--ink2)}
+
+/* ─── LIST ROWS ─── */
+.row{display:flex;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);gap:12px}
+.row:last-child{border-bottom:none}
+.row-left{flex:1;min-width:0}
+.row-title{font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:12px;color:var(--ink3);margin-top:2px}
+
+/* ─── AVATAR ─── */
+.ava{width:40px;height:40px;border-radius:var(--r12);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ava-sm{width:34px;height:34px;border-radius:var(--r8);font-size:17px}
+
+/* ─── PROGRESS ─── */
+.prog{height:6px;background:var(--surface3);border-radius:var(--r999);overflow:hidden}
+.prog-fill{height:100%;border-radius:var(--r999);transition:width .6s ease}
+
+/* ─── OVERLAY / SHEET ─── */
+.overlay{position:fixed;inset:0;z-index:500;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.overlay-dim{position:absolute;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
+.sheet{position:relative;background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:520px;padding:0 18px 36px;max-height:88vh;overflow-y:auto;animation:slideSheet .28s cubic-bezier(.2,.8,.4,1)}
+.sheet-pill{display:flex;justify-content:center;padding:12px 0 0}
+.sheet-pill::before{content:'';width:36px;height:4px;border-radius:var(--r999);background:var(--border2);display:block}
+.sheet-head{display:flex;align-items:center;gap:12px;padding:14px 0 18px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.sheet-head-icon{width:40px;height:40px;border-radius:var(--r12);display:flex;align-items:center;justify-content:center;font-size:20px}
+.sheet-head-title{font-weight:800;font-size:18px;flex:1}
+.sheet-close{width:32px;height:32px;border-radius:var(--r8);background:var(--surface3);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ink2)}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:var(--r999);z-index:900;font-weight:600;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:all .22s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{background:var(--green)}
+#toast.err{background:var(--red)}
+#toast.sending{background:var(--primary)}
+
+/* ─── LOGIN ─── */
+#pg-login{background:var(--surface2);align-items:center;justify-content:center;padding:24px}
+.login-card{background:var(--surface);border-radius:24px;padding:28px 22px;box-shadow:var(--shadow-lg);border:1px solid var(--border);width:100%;max-width:380px}
+.login-hero{text-align:center;margin-bottom:28px}
+.login-logo{font-size:54px;margin-bottom:12px;display:block;animation:float 3s ease-in-out infinite}
+.login-title{font-size:22px;font-weight:800;color:var(--ink)}
+.login-sub{font-size:13px;color:var(--ink3);margin-top:4px}
+.seg{display:flex;background:var(--surface3);border-radius:var(--r12);padding:4px;gap:4px;margin-bottom:20px}
+.seg-btn{flex:1;padding:9px 0;border-radius:var(--r8);border:none;cursor:pointer;font-weight:700;font-size:14px;font-family:inherit;transition:all .2s;background:transparent;color:var(--ink3)}
+.seg-btn.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+.demo-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r12);border:1.5px solid var(--border);cursor:pointer;margin-bottom:7px;transition:border-color .15s,background .15s}
+.demo-item:active{background:var(--primary-dim);border-color:var(--primary)}
+
+/* ─── GRADE BADGE ─── */
+.grade-pill{display:inline-flex;flex-direction:column;align-items:center;border-radius:var(--r12);padding:8px 12px;min-width:54px}
+.grade-letter{font-size:20px;font-weight:900;line-height:1}
+.grade-gpa{font-size:10px;font-weight:600;margin-top:2px;opacity:.75}
+
+/* ─── SUBJECT CHIP ─── */
+.subj-chip{display:inline-block;padding:2px 8px;border-radius:var(--r999);font-size:11px;font-weight:700}
+
+/* ─── ATTENDANCE BTNS ─── */
+.att-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.att-row:last-of-type{border-bottom:none}
+.att-group{display:flex;gap:5px}
+.att-btn{padding:6px 11px;border-radius:var(--r8);border:1.5px solid var(--border2);background:var(--surface);color:var(--ink2);font-weight:700;font-size:12px;cursor:pointer;transition:all .15s;font-family:inherit}
+.att-btn.sp{border-color:var(--green);background:var(--green);color:#fff}
+.att-btn.sl{border-color:var(--amber);background:var(--amber);color:#fff}
+.att-btn.sa{border-color:var(--red);background:var(--red);color:#fff}
+
+/* ─── FILE DROP ─── */
+.file-drop{border:2px dashed var(--border2);border-radius:var(--r16);padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface2)}
+.file-drop:active{transform:scale(.97)}
+.file-drop.picked{border-color:var(--green);background:var(--green-dim)}
+
+/* ─── SHEETS STATUS ─── */
+.sheets-banner{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--r12);margin-bottom:14px}
+.sheets-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ─── GRADE TABLE ─── */
+.gtable{width:100%;border-collapse:collapse;font-size:13px}
+.gtable th{padding:10px 10px;background:var(--primary);color:#fff;font-weight:700;text-align:left}
+.gtable th:first-child{border-radius:var(--r8) 0 0 0}
+.gtable th:last-child{border-radius:0 var(--r8) 0 0;text-align:center}
+.gtable td{padding:10px 10px;border-bottom:1px solid var(--border)}
+.gtable tr:last-child td{border-bottom:none}
+.gtable tr:nth-child(even) td{background:var(--surface2)}
+
+/* ─── HERO CARDS ─── */
+.hero-card{border-radius:var(--r20);padding:22px 20px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero-card::before{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero-card::after{content:'';position:absolute;right:20px;bottom:-30px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.05)}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ─── GRADE CRITERIA GRID ─── */
+.gc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gc-box{border-radius:var(--r12);padding:10px 6px;text-align:center}
+
+/* ─── DECO ─── */
+.float{animation:float 3s ease-in-out infinite}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="pg-login" class="page active">
+  <div class="login-card" style="animation:scaleIn .4s cubic-bezier(.2,.8,.4,1)">
+    <div class="login-hero">
+      <span class="login-logo float">🏫</span>
+      <div class="login-title">ClassRoom</div>
+      <div class="login-sub">ระบบห้องเรียนออนไลน์</div>
+    </div>
+    <!-- Segment -->
+    <div class="seg">
+      <button class="seg-btn on" id="lt-a" onclick="lTab('a')">เข้าสู่ระบบ</button>
+      <button class="seg-btn" id="lt-b" onclick="lTab('b')">สมัครสมาชิก</button>
+    </div>
+    <!-- Login -->
+    <div id="lf-a">
+      <div class="field"><label class="field-label">อีเมล</label><input class="inp" id="l-email" type="email" placeholder="your@email.com"></div>
+      <div class="field"><label class="field-label">รหัสผ่าน</label><input class="inp" id="l-pw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div id="l-err" style="display:none;background:var(--red-dim);color:var(--red);border-radius:var(--r8);padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px"></div>
+      <button class="btn btn-primary" onclick="doLogin()">เข้าสู่ระบบ</button>
+      <div style="margin-top:16px">
+        <div style="font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">ทดลองใช้งาน · รหัส 1234</div>
+        <div class="demo-item" onclick="setDemo('teacher@school.com')">
+          <span style="font-size:22px">👩‍🏫</span>
+          <div><div style="font-weight:700;font-size:14px">ครูสมศรี</div><div style="font-size:12px;color:var(--ink3)">teacher@school.com</div></div>
+        </div>
+        <div class="demo-item" onclick="setDemo('student1@school.com')">
+          <span style="font-size:22px">👦</span>
+          <div><div style="font-weight:700;font-size:14px">น้องมานะ · ป.4/A</div><div style="font-size:12px;color:var(--ink3)">student1@school.com</div></div>
+        </div>
+        <div class="demo-item" onclick="setDemo('student2@school.com')">
+          <span style="font-size:22px">👧</span>
+          <div><div style="font-weight:700;font-size:14px">น้องวิภา · ป.4/A</div><div style="font-size:12px;color:var(--ink3)">student2@school.com</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- Register -->
+    <div id="lf-b" style="display:none">
+      <div class="inp-grid2">
+        <div class="field"><label class="field-label">ชื่อ *</label><input class="inp" id="r-fn" placeholder="ชื่อ"></div>
+        <div class="field"><label class="field-label">นามสกุล</label><input class="inp" id="r-ln" placeholder="นามสกุล"></div>
+      </div>
+      <div class="field"><label class="field-label">อีเมล *</label><input class="inp" id="r-em" type="email"></div>
+      <div class="field"><label class="field-label">รหัสผ่าน *</label><input class="inp" id="r-pw" type="password"></div>
+      <div class="field"><label class="field-label">บทบาท</label>
+        <select class="inp" id="r-role"><option value="student">นักเรียน</option><option value="teacher">ครู</option></select>
+      </div>
+      <div id="r-msg" style="display:none;border-radius:var(--r8);padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px"></div>
+      <button class="btn btn-green" onclick="doReg()">สมัครสมาชิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TEACHER ══════════ -->
+<div id="pg-teacher" class="page">
+  <div class="topbar-wrap">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-badge" id="t-badge" style="background:var(--primary-dim)"><span id="t-icon">🏠</span></div>
+        <div>
+          <div class="topbar-title" id="t-title">หน้าหลัก</div>
+          <div class="topbar-sub" id="t-sub">ครูสมศรี</div>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-ghost" style="width:auto;flex-shrink:0" onclick="logout()">ออก</button>
+    </div>
+  </div>
+  <div class="page-scroll"><div class="wrap anim" id="t-body"></div></div>
+  <div class="bnav"><div class="bnav-inner"><div class="bnav-track" id="t-nav"></div></div></div>
+</div>
+
+<!-- ══════════ STUDENT ══════════ -->
+<div id="pg-student" class="page">
+  <div class="topbar-wrap">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-badge" id="s-badge" style="background:var(--green-dim)"><span id="s-icon">🏠</span></div>
+        <div>
+          <div class="topbar-title" id="s-title">หน้าหลัก</div>
+          <div class="topbar-sub" id="s-sub"></div>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-ghost" style="width:auto;flex-shrink:0" onclick="logout()">ออก</button>
+    </div>
+  </div>
+  <div class="page-scroll"><div class="wrap anim" id="s-body"></div></div>
+  <div class="bnav"><div class="bnav-inner"><div class="bnav-track" id="s-nav"></div></div></div>
+</div>
+
+<!-- ══════════ MODAL ══════════ -->
+<div class="overlay" id="modal" onclick="closeBg(event)">
+  <div class="sheet" id="modal-sheet">
+    <div class="sheet-pill"></div>
+    <div class="sheet-head">
+      <div class="sheet-head-icon" id="m-icon-wrap"><span id="m-icon"></span></div>
+      <div class="sheet-head-title" id="m-title"></div>
+      <button class="sheet-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="m-body"></div>
+  </div>
+</div>
+
+<script>
+/* ══ DATA ══ */
+let USERS=[
+  {id:1,role:'teacher',email:'teacher@school.com',password:'1234',first_name:'สมศรี',last_name:'ใจดี'},
+  {id:2,role:'student',email:'student1@school.com',password:'1234',first_name:'มานะ',last_name:'เรียนดี',student_no:'60001',grade_level:4,room:'A',nickname:'น้องมา'},
+  {id:3,role:'student',email:'student2@school.com',password:'1234',first_name:'วิภา',last_name:'ขยันมาก',student_no:'60002',grade_level:4,room:'A',nickname:'น้องวิ'},
+  {id:4,role:'student',email:'student3@school.com',password:'1234',first_name:'ธนา',last_name:'สุขสม',student_no:'60003',grade_level:4,room:'A',nickname:'น้องธน'},
+];
+let assignments=[
+  {id:1,tid:1,title:'คณิตศาสตร์ บทที่ 3',subj:'คณิตศาสตร์',desc:'ทำแบบฝึกหัดหน้า 45-50',due:'2026-05-20',max:10,e:'🔢'},
+  {id:2,tid:1,title:'เรียงความ ความฝัน',subj:'ภาษาไทย',desc:'เขียนเรียงความ 1 หน้า A4',due:'2026-05-18',max:20,e:'✍️'},
+  {id:3,tid:1,title:'รายงานวิทยาศาสตร์',subj:'วิทยาศาสตร์',desc:'ทดลองเรื่องน้ำและของเหลว',due:'2026-05-10',max:15,e:'🔬'},
+];
+let submissions=[
+  {id:1,aid:3,sid:2,file:'math_mana.pdf',note:'ส่งแล้วครับ',at:'2026-05-09 10:30',status:'submitted'},
+  {id:2,aid:3,sid:3,file:'science_vipa.pdf',note:'',at:'2026-05-11 09:00',status:'late'},
+  {id:3,aid:2,sid:2,file:'essay_mana.docx',note:'เสร็จแล้วค่ะ',at:'2026-05-13 14:00',status:'submitted'},
+];
+let scores=[
+  {id:1,subid:1,score:14,comment:'เก่งมากเลย! 🌟',at:'2026-05-10'},
+  {id:2,subid:2,score:10,comment:'ครั้งหน้าส่งทันเวลาด้วยนะ',at:'2026-05-12'},
+];
+let attendance=[
+  {id:1,sid:2,date:'2026-05-13',status:'present',note:''},
+  {id:2,sid:3,date:'2026-05-13',status:'present',note:''},
+  {id:3,sid:4,date:'2026-05-13',status:'absent',note:'ลาป่วย'},
+  {id:4,sid:2,date:'2026-05-12',status:'present',note:''},
+  {id:5,sid:3,date:'2026-05-12',status:'late',note:'มาสาย 10 นาที'},
+  {id:6,sid:4,date:'2026-05-12',status:'present',note:''},
+];
+let announcements=[
+  {id:1,title:'กำหนดการสอบกลางภาค 📋',body:'การสอบกลางภาคจะมีขึ้นวันที่ 25-30 พฤษภาคม 2569',at:'2026-05-13',e:'📋'},
+  {id:2,title:'หยุดเรียนพรุ่งนี้ 🎉',body:'เนื่องจากมีกิจกรรมพิเศษของโรงเรียน ขอแจ้งหยุดเรียน 1 วัน',at:'2026-05-12',e:'🎉'},
+];
+let SCRIPT_URL=localStorage.getItem('sheets_url')||'';
+let sheetsConnected=!!SCRIPT_URL;
+
+/* ══ CONSTANTS ══ */
+// STUDENTS เป็น getter ตลอดเวลา ได้ข้อมูลล่าสุดเสมอ
+function getStudents(){ return USERS.filter(u=>u.role==='student') }
+Object.defineProperty(window,'STUDENTS',{get:getStudents});
+const TODAY=new Date().toISOString().split('T')[0];
+const SC={'คณิตศาสตร์':'#f59e0b','ภาษาไทย':'#ec4899','วิทยาศาสตร์':'#10b981','สังคมศึกษา':'#3b82f6','ภาษาอังกฤษ':'#8b5cf6'};
+const SB={'คณิตศาสตร์':'#fffbeb','ภาษาไทย':'#fdf2f8','วิทยาศาสตร์':'#f0fdf4','สังคมศึกษา':'#eff6ff','ภาษาอังกฤษ':'#f5f3ff'};
+const AVA=['🦊','🐼','🐸','🐨','🦁'];
+const AVA_BG=['#fce7f3','#dbeafe','#d1fae5','#fef3c7','#ede9fe'];
+
+/* ══ GRADE SYSTEM ══ */
+let GRADE_CRITERIA=[
+  {min:80,grade:'4',  label:'A', color:'#16a34a',bg:'#dcfce7',emoji:'🏆'},
+  {min:75,grade:'3.5',label:'B+',color:'#22c55e',bg:'#f0fdf4',emoji:'⭐'},
+  {min:70,grade:'3',  label:'B', color:'#0891b2',bg:'#cffafe',emoji:'😊'},
+  {min:65,grade:'2.5',label:'C+',color:'#3b82f6',bg:'#dbeafe',emoji:'👍'},
+  {min:60,grade:'2',  label:'C', color:'#7c3aed',bg:'#ede9fe',emoji:'📚'},
+  {min:55,grade:'1.5',label:'D+',color:'#d97706',bg:'#fef3c7',emoji:'📝'},
+  {min:50,grade:'1',  label:'D', color:'#ea580c',bg:'#ffedd5',emoji:'😅'},
+  {min:0, grade:'0',  label:'F', color:'#dc2626',bg:'#fee2e2',emoji:'😢'},
+];
+function calcGrade(pct){return GRADE_CRITERIA.find(g=>pct>=g.min)||GRADE_CRITERIA[GRADE_CRITERIA.length-1]}
+function getStudentGradeData(sid){
+  const stSubs=submissions.filter(s=>s.sid===sid);
+  const stSc=stSubs.map(s=>gScore(s.id)).filter(Boolean);
+  const tot=stSc.reduce((a,b)=>a+b.score,0);
+  const max=stSc.reduce((a,sc)=>{const sub=stSubs.find(s=>s.id===sc.subid);const a2=gAssign(sub?.aid);return a+(a2?.max||0)},0);
+  const pct=max?Math.round(tot/max*100):0;
+  const grade=calcGrade(pct);
+  const bySubj={};
+  stSubs.forEach(s=>{const a=gAssign(s.aid);if(!a)return;const sc=gScore(s.id);if(!bySubj[a.subj])bySubj[a.subj]={tot:0,max:0};bySubj[a.subj].max+=a.max;if(sc)bySubj[a.subj].tot+=sc.score;});
+  return{tot,max,pct,grade,bySubj,stSubs,stSc};
+}
+
+/* ══ EXAM SCORES DATA ══
+   โครงสร้าง: examScores[studentId] = {
+     keep: { subjects: { วิชา: [{ name, score, max }] } },
+     mid:  { subjects: { วิชา: score }, maxScore: 30 },
+     final:{ subjects: { วิชา: score }, maxScore: 30 }
+   }
+══ */
+const SUBJECTS = ['คณิตศาสตร์','ภาษาไทย','วิทยาศาสตร์','สังคมศึกษา','ภาษาอังกฤษ'];
+// เกณฑ์คะแนน (ปรับได้)
+let EXAM_CONFIG = {
+  keepMax:   40,   // คะแนนเก็บเต็ม
+  midMax:    30,   // กลางภาคเต็ม
+  finalMax:  30,   // ปลายภาคเต็ม
+  totalMax:  100,  // รวมทั้งหมด
+};
+
+// ข้อมูลคะแนนสอบ (เก็บทุก subject per student)
+let examScores = {
+  // student id → subject → { keep, mid, final }
+  2: {
+    'คณิตศาสตร์': { keep:32, mid:25, final:null },
+    'ภาษาไทย':    { keep:28, mid:22, final:null },
+    'วิทยาศาสตร์':{ keep:35, mid:null,final:null },
+  },
+  3: {
+    'คณิตศาสตร์': { keep:30, mid:20, final:null },
+    'ภาษาไทย':    { keep:null,mid:null,final:null },
+  },
+  4: {},
+};
+
+function getExamData(sid, subj) {
+  if (!examScores[sid]) examScores[sid] = {};
+  if (!examScores[sid][subj]) examScores[sid][subj] = { keep:null, mid:null, final:null };
+  return examScores[sid][subj];
+}
+
+function calcExamTotal(data) {
+  const k = data.keep  ?? 0;
+  const m = data.mid   ?? 0;
+  const f = data.final ?? 0;
+  const total = k + m + f;
+  const hasData = data.keep!==null || data.mid!==null || data.final!==null;
+  const pct = hasData ? Math.round(total / EXAM_CONFIG.totalMax * 100) : null;
+  return { total, pct, hasData };
+}
+
+function getStudentExamSummary(sid) {
+  // รวมคะแนนทุกวิชา
+  let grandTotal = 0, grandMax = 0, subjectCount = 0;
+  const details = {};
+  SUBJECTS.forEach(subj => {
+    const d = getExamData(sid, subj);
+    const { total, pct, hasData } = calcExamTotal(d);
+    if (hasData) {
+      grandTotal += total;
+      grandMax   += EXAM_CONFIG.totalMax;
+      subjectCount++;
+    }
+    details[subj] = { ...d, total, pct, hasData };
+  });
+  const overallPct = grandMax ? Math.round(grandTotal / grandMax * 100) : null;
+  const grade = overallPct !== null ? calcGrade(overallPct) : null;
+  return { grandTotal, grandMax, overallPct, grade, details, subjectCount };
+}
+/* ══ HELPERS ══ */
+function tag(t,cls){return`<span class="tag tag-${cls}">${t}</span>`}
+function statusTag(s){
+  const m={submitted:['✓ ส่งแล้ว','green'],late:['⏰ ส่งช้า','amber'],pending:['รอตรวจ','primary'],present:['มาเรียน','green'],absent:['ขาดเรียน','red'],late_att:['มาสาย','amber']};
+  const x=m[s]||[s,'gray'];return tag(x[0],x[1]);
+}
+function gScore(id){return scores.find(s=>s.subid===id)}
+function gUser(id){return USERS.find(u=>u.id===id)}
+function gAssign(id){return assignments.find(a=>a.id===id)}
+function overdue(d){return new Date(d)<new Date()}
+function subjChip(subj){return`<span class="subj-chip" style="background:${SC[subj]||'#6366f1'}18;color:${SC[subj]||'#6366f1'}">${subj}</span>`}
+let ME=null;
+
+/* ══ TOAST ══ */
+let _tt;
+function toast(m,t=''){const el=document.getElementById('toast');el.textContent=m;el.className='show'+(t?' '+t:'');clearTimeout(_tt);_tt=setTimeout(()=>el.className='',2800)}
+
+/* ══ MODAL ══ */
+function openModal(icon,iconBg,title,html){
+  document.getElementById('m-icon').textContent=icon;
+  document.getElementById('m-icon-wrap').style.background=iconBg;
+  document.getElementById('m-title').textContent=title;
+  document.getElementById('m-body').innerHTML=html;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function closeBg(e){if(e.target.id==='modal')closeModal()}
+
+/* ══ ROUTER ══ */
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function animBody(el){el.classList.remove('anim');void el.offsetWidth;el.classList.add('anim')}
+
+/* ══ LOGIN ══ */
+function lTab(t){
+  ['a','b'].forEach(x=>{document.getElementById(`lt-${x}`).classList.toggle('on',x===t);document.getElementById(`lf-${x}`).style.display=x===t?'':'none'});
+}
+function setDemo(e){document.getElementById('l-email').value=e;document.getElementById('l-pw').value='1234'}
+function doLogin(){
+  const e=document.getElementById('l-email').value.trim(),p=document.getElementById('l-pw').value;
+  const u=USERS.find(u=>u.email===e&&u.password===p);
+  const err=document.getElementById('l-err');
+  if(!u){err.textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';err.style.display='block';return}
+  err.style.display='none';ME=u;
+  if(u.role==='teacher'){initTeacher();showPage('pg-teacher')}else{initStudent();showPage('pg-student')}
+}
+function doReg(){
+  const fn=document.getElementById('r-fn').value.trim(),em=document.getElementById('r-em').value.trim(),pw=document.getElementById('r-pw').value;
+  const msg=document.getElementById('r-msg');
+  if(!fn||!em||!pw){msg.style.cssText='display:block;background:var(--red-dim);color:var(--red);border-radius:var(--r8);padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px';msg.textContent='กรุณากรอกข้อมูลให้ครบ';return}
+  msg.style.cssText='display:block;background:var(--green-dim);color:var(--green);border-radius:var(--r8);padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px';
+  msg.textContent='สมัครสมาชิกสำเร็จ! รอครูอนุมัติก่อนนะครับ ✅';
+}
+function logout(){ME=null;showPage('pg-login')}
+
+/* ══ SHEETS ══ */
+async function sendToSheets(action,payload){
+  if(!SCRIPT_URL){openSheetsConfig();return false}
+  try{toast('กำลังส่งข้อมูล...','sending');const body=JSON.stringify({action,...payload});await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body});toast('บันทึกใน Google Sheets แล้ว ✓','ok');return true}
+  catch(err){toast('ส่งข้อมูลไม่สำเร็จ','err');return false}
+}
+async function exportAllToSheets(){
+  if(!SCRIPT_URL){openSheetsConfig();return}
+  toast('กำลัง Export...','sending');
+  const allSc=submissions.map(s=>{const sc=gScore(s.id),a=gAssign(s.aid),st=gUser(s.sid);if(!sc)return null;return{action:'save_score',student_firstname:st?.first_name,student_lastname:st?.last_name,student_no:st?.student_no,assignment_title:a?.title,subject:a?.subj,score:sc.score,full_score:a?.max,comment:sc.comment}}).filter(Boolean);
+  for(const p of allSc)await sendToSheets('save_score',p);
+  const records=attendance.map(a=>{const st=gUser(a.sid);return{first_name:st?.first_name,last_name:st?.last_name,student_no:st?.student_no,grade_level:st?.grade_level,room:st?.room,status:a.status,note:a.note||''}});
+  await sendToSheets('save_attendance',{date:TODAY,records});
+  toast('Export ทั้งหมดสำเร็จ ✓','ok');
+}
+async function exportGradeToSheets(){
+  const gd=STUDENTS.map(st=>{const{tot,max,pct,grade}=getStudentGradeData(st.id);return{student_firstname:st.first_name,student_lastname:st.last_name,student_no:st.student_no,grade_level:st.grade_level,room:st.room,total_score:tot,max_score:max,percent:pct,grade_label:grade.label,gpa:grade.grade}});
+  await sendToSheets('save_grades',{grades:gd});
+}
+function testConnection(){
+  const url=document.getElementById('sheets-url-inp').value.trim();if(!url){toast('กรุณาใส่ URL ก่อน');return}
+  const btn=document.getElementById('test-btn');btn.textContent='กำลังทดสอบ...';btn.disabled=true;
+  fetch(url+'?test=1',{mode:'no-cors'}).then(()=>{SCRIPT_URL=url;sheetsConnected=true;localStorage.setItem('sheets_url',url);document.getElementById('conn-res').innerHTML=`<div class="tag tag-green" style="display:flex;margin-top:10px">✓ เชื่อมต่อสำเร็จ</div>`;btn.textContent='ทดสอบ';btn.disabled=false}).catch(()=>{document.getElementById('conn-res').innerHTML=`<div class="tag tag-red" style="display:flex;margin-top:10px">✗ เชื่อมต่อไม่ได้</div>`;btn.textContent='ทดสอบ';btn.disabled=false});
+}
+function saveUrl(){const url=document.getElementById('sheets-url-inp').value.trim();if(!url){toast('กรุณาใส่ URL');return}SCRIPT_URL=url;sheetsConnected=true;localStorage.setItem('sheets_url',url);closeModal();toast('บันทึก URL สำเร็จ ✓','ok');gotoTeacher(tTab)}
+function clearUrl(){SCRIPT_URL='';sheetsConnected=false;localStorage.removeItem('sheets_url');document.getElementById('sheets-url-inp').value='';document.getElementById('conn-res').innerHTML='';toast('ลบการตั้งค่าแล้ว')}
+function openSheetsConfig(){
+  openModal('📊','#dcfce7','Google Sheets',`
+    <div class="sheets-banner" style="background:${sheetsConnected?'var(--green-dim)':'var(--surface3)'}">
+      <div class="sheets-dot" style="background:${sheetsConnected?'#22c55e':'var(--ink3)'}"></div>
+      <div style="font-weight:700;font-size:14px">${sheetsConnected?'เชื่อมต่อแล้ว':'ยังไม่ได้เชื่อมต่อ'}</div>
+    </div>
+    <div style="font-size:13px;color:var(--ink2);margin-bottom:16px;line-height:1.7">
+      1. เปิด <b>script.google.com</b> → สร้างโปรเจกต์ใหม่<br>
+      2. วางโค้ดจากไฟล์ <b>google-apps-script.js</b><br>
+      3. Deploy → Web App → Anyone can access<br>
+      4. คัดลอก URL มาวางด้านล่าง
+    </div>
+    <div class="field"><label class="field-label">Script URL</label><input class="inp" id="sheets-url-inp" value="${SCRIPT_URL}" placeholder="https://script.google.com/macros/s/..."></div>
+    <div id="conn-res"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+      <button class="btn btn-ghost" id="test-btn" onclick="testConnection()">ทดสอบ</button>
+      <button class="btn btn-green" onclick="saveUrl()">บันทึก URL</button>
+    </div>
+    ${sheetsConnected?`<button class="btn btn-outline" onclick="clearUrl()" style="font-size:13px">ล้างการตั้งค่า</button>`:''}
+  `);
+}
+
+/* ══════════════════════════ TEACHER ══════════════════════════ */
+const T_TABS=[
+  {k:'home',e:'🏠',label:'หน้าหลัก'},
+  {k:'students',e:'👥',label:'นักเรียน'},
+  {k:'assignments',e:'📚',label:'ใบงาน'},
+  {k:'submissions',e:'📥',label:'งานส่ง'},
+  {k:'scores',e:'⭐',label:'คะแนน'},
+  {k:'exam',e:'📝',label:'สอบ'},
+  {k:'grades',e:'🎓',label:'เกรด'},
+  {k:'attendance',e:'📅',label:'เช็คชื่อ'},
+  {k:'announcements',e:'📢',label:'ประกาศ'},
+  {k:'reports',e:'📊',label:'รายงาน'},
+];
+let tTab='home';
+
+const TAB_COLORS={
+  home:'var(--primary-dim)',students:'#cffafe',assignments:'#fffbeb',
+  submissions:'var(--green-dim)',scores:'#fef3c7',exam:'#fdf2f8',
+  grades:'var(--green-dim)',attendance:'#cffafe',announcements:'#fff7ed',reports:'var(--red-dim)'
+};
+
+function initTeacher(){
+  document.getElementById('t-sub').textContent=`ครู${ME.first_name}`;
+  document.getElementById('t-nav').innerHTML=T_TABS.map(t=>`<button class="bnav-btn" id="tn-${t.k}" onclick="gotoTeacher('${t.k}')"><span class="nb-icon">${t.e}</span><span class="nb-label">${t.label}</span></button>`).join('');
+  gotoTeacher('home');
+}
+function gotoTeacher(k){
+  tTab=k;
+  T_TABS.forEach(t=>{const b=document.getElementById(`tn-${t.k}`);if(b)b.className='bnav-btn'+(t.k===k?' on':'')});
+  const tab=T_TABS.find(t=>t.k===k);
+  document.getElementById('t-icon').textContent=tab.e;
+  document.getElementById('t-title').textContent=tab.label;
+  document.getElementById('t-badge').style.background=TAB_COLORS[k]||'var(--primary-dim)';
+  // scroll active tab into view
+  const btn=document.getElementById(`tn-${k}`);if(btn)btn.scrollIntoView({inline:'center',behavior:'smooth'});
+  const body=document.getElementById('t-body');
+  body.innerHTML=renderT(k);animBody(body);
+  document.querySelector('#pg-teacher .page-scroll').scrollTop=0;
+}
+function renderT(k){switch(k){case 'home':return tHome();case 'students':return tStudents();case 'assignments':return tAssignments();case 'submissions':return tSubmissions();case 'scores':return tScores();case 'exam':return tExam();case 'grades':return tGrades();case 'attendance':return tAttendance();case 'announcements':return tAnnouncements();case 'reports':return tReports();default:return ''}}
+
+/* ── HOME ── */
+function tHome(){
+  const pending=submissions.filter(s=>!gScore(s.id));
+  const todayA=attendance.filter(a=>a.date===TODAY);
+  const prs=todayA.filter(a=>a.status==='present').length;
+  return`
+  <!-- Greeting -->
+  <div class="hero-card" style="background:linear-gradient(135deg,#5b5ef4,#7c3aed);margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:14px">
+      <span style="font-size:44px;line-height:1" class="float">👩‍🏫</span>
+      <div>
+        <div style="color:rgba(255,255,255,.75);font-size:13px;font-weight:500">สวัสดีครับ</div>
+        <div style="color:#fff;font-size:20px;font-weight:800">ครู${ME.first_name}</div>
+        <div style="color:rgba(255,255,255,.65);font-size:12px;margin-top:2px">${TODAY}</div>
+      </div>
+    </div>
+  </div>
+  <!-- Stats -->
+  <div class="stat-row">
+    ${[
+      {e:'👥',v:STUDENTS.length,l:'นักเรียน',bg:'linear-gradient(135deg,#5b5ef4,#7c3aed)',k:'students'},
+      {e:'📝',v:pending.length,l:'รอตรวจ',bg:'linear-gradient(135deg,#d97706,#f59e0b)',k:'submissions'},
+      {e:'📚',v:assignments.length,l:'ใบงาน',bg:'linear-gradient(135deg,#0891b2,#06b6d4)',k:'assignments'},
+      {e:'✅',v:`${prs}/${STUDENTS.length}`,l:'เช็คชื่อแล้ว',bg:'linear-gradient(135deg,#16a34a,#22c55e)',k:'attendance'},
+    ].map(s=>`<div class="stat-tile" style="background:${s.bg}" onclick="gotoTeacher('${s.k}')">
+      <div class="st-icon">${s.e}</div><div class="st-num">${s.v}</div><div class="st-label">${s.l}</div>
+    </div>`).join('')}
+  </div>
+  <!-- Quick actions -->
+  <div class="section-label">เมนูด่วน</div>
+  <div class="qa-row">
+    <div class="qa-item" onclick="openAssignModal()"><div class="qa-icon">📚</div><div class="qa-label">ใบงาน</div></div>
+    <div class="qa-item" onclick="openAttModal()"><div class="qa-icon">📅</div><div class="qa-label">เช็คชื่อ</div></div>
+    <div class="qa-item" onclick="openAnModal()"><div class="qa-icon">📢</div><div class="qa-label">ประกาศ</div></div>
+    <div class="qa-item" onclick="openSheetsConfig()"><div class="qa-icon">📊</div><div class="qa-label">Sheets</div></div>
+  </div>
+  <!-- Pending work -->
+  ${pending.length?`
+  <div class="section-label">งานรอตรวจ <span class="tag tag-amber">${pending.length}</span></div>
+  <div class="card">
+    ${pending.slice(0,4).map(s=>{const st=gUser(s.sid),a=gAssign(s.aid);return`
+    <div class="row">
+      <div class="ava ava-sm" style="background:${SB[a?.subj]||'#f3f4f6'}">${a?.e||'📄'}</div>
+      <div class="row-left">
+        <div class="row-title">${st?.first_name} — ${a?.title}</div>
+        <div class="row-sub">${s.at}</div>
+      </div>
+      <button class="btn btn-xs btn-primary" onclick="openScoreModal(${s.id})">ให้คะแนน</button>
+    </div>`;}).join('')}
+  </div>`:''}
+  <!-- Google Sheets -->
+  <div class="section-label">Google Sheets</div>
+  <div class="card card-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="width:8px;height:8px;border-radius:50%;background:${sheetsConnected?'#22c55e':'#d1d5db'}"></div>
+      <span style="font-size:14px;font-weight:600;color:var(--ink2)">${sheetsConnected?'เชื่อมต่อแล้ว':'ยังไม่เชื่อมต่อ'}</span>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-xs btn-sheets" onclick="exportAllToSheets()">Export</button>
+      <button class="btn btn-xs btn-ghost" onclick="openSheetsConfig()">⚙️</button>
+    </div>
+  </div>`;
+}
+
+/* ── STUDENTS ── */
+function tStudents(){
+  const students = STUDENTS;
+  return`
+  <!-- Action bar -->
+  <div style="display:flex;gap:8px;margin-bottom:14px">
+    <input class="inp" style="flex:1" placeholder="🔍 ค้นหาชื่อ เลขที่..." oninput="filterStu(this.value)" id="stu-search">
+    <button class="btn btn-primary btn-sm" onclick="openAddStudentModal()" style="flex-shrink:0;white-space:nowrap">+ เพิ่ม</button>
+  </div>
+
+  <!-- Summary chips -->
+  <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px">
+    <div style="display:inline-flex;align-items:center;gap:5px;background:var(--primary-dim);color:var(--primary);border-radius:var(--r999);padding:5px 12px;font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0">
+      👥 ทั้งหมด ${students.length} คน
+    </div>
+    ${[...new Set(students.map(s=>s.room))].sort().map(room=>`
+    <div style="display:inline-flex;align-items:center;gap:5px;background:var(--surface3);color:var(--ink2);border-radius:var(--r999);padding:5px 12px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0">
+      ห้อง ${room} · ${students.filter(s=>s.room===room).length} คน
+    </div>`).join('')}
+  </div>
+
+  <!-- Student list -->
+  <div id="stu-list">
+    ${students.length===0?`
+    <div style="text-align:center;padding:48px 20px;color:var(--ink3)">
+      <div style="font-size:52px;margin-bottom:12px">👥</div>
+      <div style="font-weight:700;font-size:16px;margin-bottom:6px">ยังไม่มีนักเรียน</div>
+      <div style="font-size:13px;margin-bottom:18px">เพิ่มนักเรียนคนแรกได้เลย!</div>
+      <button class="btn btn-primary" style="width:auto;padding:12px 24px" onclick="openAddStudentModal()">+ เพิ่มนักเรียน</button>
+    </div>`:
+    students.map((s,i)=>`
+    <div class="card card-body" style="margin-bottom:10px" id="stu-card-${s.id}" data-sid="${s.id}">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="ava" style="background:${AVA_BG[i%5]};font-size:22px">${AVA[i%5]}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800;font-size:15px">${s.first_name} ${s.last_name}</div>
+          <div style="font-size:12px;color:var(--ink3);margin-top:2px">
+            เลขที่ ${s.student_no||'—'} · ป.${s.grade_level||'—'}/${s.room||'—'}
+            ${s.nickname?` · <span style="color:var(--primary)">${s.nickname}</span>`:''}
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center">
+            ${statusTag(attendance.find(a=>a.sid===s.id&&a.date===TODAY)?.status||'absent')}
+            ${s.email?`<span style="font-size:11px;color:var(--ink3)">${s.email}</span>`:''}
+          </div>
+        </div>
+        <!-- Actions -->
+        <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+          <button class="btn btn-xs btn-ghost" onclick="openEditStudentModal(${s.id})">✏️ แก้</button>
+          <button class="btn btn-xs" style="background:var(--red-dim);color:var(--red);border-radius:var(--r8);padding:6px 11px;font-size:12px;width:auto;font-weight:700;border:none;cursor:pointer" onclick="confirmDeleteStudent(${s.id})">🗑️ ลบ</button>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>
+
+  ${students.length>0?`
+  <div style="margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <button class="btn btn-ghost" onclick="openImportModal()">📋 นำเข้าหลายคน</button>
+    <button class="btn btn-sheets" onclick="exportStudentsToSheets()">📊 Export</button>
+  </div>`:''}`;
+}
+
+function filterStu(q){
+  const lq = q.toLowerCase();
+  document.querySelectorAll('#stu-list .card[data-sid]').forEach(el=>{
+    const sid = parseInt(el.dataset.sid);
+    const s = USERS.find(u=>u.id===sid);
+    if(!s){el.style.display='none';return}
+    el.style.display=`${s.first_name}${s.last_name}${s.student_no||''}${s.nickname||''}`.toLowerCase().includes(lq)?'':'none';
+  });
+}
+
+/* ── ADD STUDENT ── */
+function openAddStudentModal(){
+  openModal('👤','var(--primary-dim)','เพิ่มนักเรียน',`
+    <div class="inp-grid2">
+      <div class="field"><label class="field-label">ชื่อ *</label><input class="inp" id="ns-fn" placeholder="ชื่อ..."></div>
+      <div class="field"><label class="field-label">นามสกุล *</label><input class="inp" id="ns-ln" placeholder="นามสกุล..."></div>
+    </div>
+    <div class="inp-grid2">
+      <div class="field"><label class="field-label">เลขที่</label><input class="inp" id="ns-no" type="number" placeholder="เช่น 1"></div>
+      <div class="field"><label class="field-label">ชั้น ป.</label>
+        <select class="inp" id="ns-grade">
+          ${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${g===4?'selected':''}>${g}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="inp-grid2">
+      <div class="field"><label class="field-label">ห้อง</label><input class="inp" id="ns-room" placeholder="เช่น A, 1"></div>
+      <div class="field"><label class="field-label">ชื่อเล่น</label><input class="inp" id="ns-nick" placeholder="ชื่อเล่น..."></div>
+    </div>
+    <div class="field"><label class="field-label">อีเมล (ไม่บังคับ)</label><input class="inp" id="ns-email" type="email" placeholder="student@school.com"></div>
+    <div class="field"><label class="field-label">รหัสผ่าน</label>
+      <input class="inp" id="ns-pw" placeholder="ค่าเริ่มต้น: 1234" value="1234">
+    </div>
+    <div id="ns-err" style="display:none;background:var(--red-dim);color:var(--red);border-radius:var(--r8);padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px"></div>
+    <button class="btn btn-primary" onclick="saveNewStudent()">✅ เพิ่มนักเรียน</button>
+  `);
+}
+
+function saveNewStudent(){
+  const fn = document.getElementById('ns-fn').value.trim();
+  const ln = document.getElementById('ns-ln').value.trim();
+  const no = document.getElementById('ns-no').value.trim();
+  const grade = document.getElementById('ns-grade').value;
+  const room  = document.getElementById('ns-room').value.trim();
+  const nick  = document.getElementById('ns-nick').value.trim();
+  const email = document.getElementById('ns-email').value.trim();
+  const pw    = document.getElementById('ns-pw').value.trim() || '1234';
+  const err   = document.getElementById('ns-err');
+
+  if(!fn||!ln){err.textContent='กรุณากรอกชื่อและนามสกุล';err.style.display='block';return}
+  if(email && USERS.find(u=>u.email===email)){err.textContent='อีเมลนี้มีในระบบแล้ว';err.style.display='block';return}
+
+  const newId = Math.max(...USERS.map(u=>u.id), 0) + 1;
+  const generatedEmail = email || `student${newId}@school.com`;
+  USERS.push({
+    id: newId, role:'student',
+    email: generatedEmail, password: pw,
+    first_name: fn, last_name: ln,
+    student_no: no||String(newId).padStart(5,'0'),
+    grade_level: parseInt(grade)||4,
+    room: room||'A',
+    nickname: nick,
+  });
+  closeModal();
+  gotoTeacher('students');
+  toast(`เพิ่ม "${fn} ${ln}" สำเร็จ ✓`,'ok');
+}
+
+/* ── EDIT STUDENT ── */
+function openEditStudentModal(sid){
+  const s = USERS.find(u=>u.id===sid);
+  if(!s) return;
+  openModal('✏️','var(--cyan-dim)',`แก้ไข — ${s.first_name}`,`
+    <div class="inp-grid2">
+      <div class="field"><label class="field-label">ชื่อ *</label><input class="inp" id="es-fn" value="${s.first_name}"></div>
+      <div class="field"><label class="field-label">นามสกุล *</label><input class="inp" id="es-ln" value="${s.last_name}"></div>
+    </div>
+    <div class="inp-grid2">
+      <div class="field"><label class="field-label">เลขที่</label><input class="inp" id="es-no" type="number" value="${s.student_no||''}"></div>
+      <div class="field"><label class="field-label">ชั้น ป.</label>
+        <select class="inp" id="es-grade">
+          ${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${g===(s.grade_level||4)?'selected':''}>${g}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="inp-grid2">
+      <div class="field"><label class="field-label">ห้อง</label><input class="inp" id="es-room" value="${s.room||''}"></div>
+      <div class="field"><label class="field-label">ชื่อเล่น</label><input class="inp" id="es-nick" value="${s.nickname||''}"></div>
+    </div>
+    <div class="field"><label class="field-label">อีเมล</label><input class="inp" id="es-email" type="email" value="${s.email||''}"></div>
+    <div class="field"><label class="field-label">รหัสผ่าน</label><input class="inp" id="es-pw" value="${s.password||'1234'}"></div>
+    <div id="es-err" style="display:none;background:var(--red-dim);color:var(--red);border-radius:var(--r8);padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px"></div>
+    <button class="btn btn-primary" onclick="saveEditStudent(${sid})">💾 บันทึกการแก้ไข</button>
+  `);
+}
+
+function saveEditStudent(sid){
+  const s = USERS.find(u=>u.id===sid);
+  if(!s) return;
+  const fn = document.getElementById('es-fn').value.trim();
+  const ln = document.getElementById('es-ln').value.trim();
+  const err = document.getElementById('es-err');
+  if(!fn||!ln){err.textContent='กรุณากรอกชื่อและนามสกุล';err.style.display='block';return}
+  s.first_name   = fn;
+  s.last_name    = ln;
+  s.student_no   = document.getElementById('es-no').value.trim() || s.student_no;
+  s.grade_level  = parseInt(document.getElementById('es-grade').value)||4;
+  s.room         = document.getElementById('es-room').value.trim()||s.room;
+  s.nickname     = document.getElementById('es-nick').value.trim();
+  s.email        = document.getElementById('es-email').value.trim()||s.email;
+  s.password     = document.getElementById('es-pw').value.trim()||s.password;
+  closeModal();
+  gotoTeacher('students');
+  toast(`แก้ไข "${fn}" สำเร็จ ✓`,'ok');
+}
+
+/* ── DELETE STUDENT ── */
+function confirmDeleteStudent(sid){
+  const s = USERS.find(u=>u.id===sid);
+  if(!s) return;
+  openModal('🗑️','var(--red-dim)',`ลบนักเรียน`,`
+    <div style="text-align:center;padding:16px 0 24px">
+      <div style="font-size:52px;margin-bottom:14px">⚠️</div>
+      <div style="font-weight:800;font-size:17px;margin-bottom:8px">ยืนยันการลบ</div>
+      <div style="font-size:15px;color:var(--ink2);margin-bottom:4px">"<b>${s.first_name} ${s.last_name}</b>"</div>
+      <div style="font-size:13px;color:var(--ink3)">ข้อมูลคะแนน เกรด และการเข้าเรียน<br>ของนักเรียนคนนี้จะถูกลบออกด้วย</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn btn-ghost" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-red" onclick="doDeleteStudent(${sid})">🗑️ ลบออก</button>
+    </div>
+  `);
+}
+
+function doDeleteStudent(sid){
+  const s = USERS.find(u=>u.id===sid);
+  const name = s?`${s.first_name} ${s.last_name}`:'นักเรียน';
+  // ลบ submissions ของนักเรียนคนนี้
+  const delSubIds = submissions.filter(s=>s.sid===sid).map(s=>s.id);
+  submissions = submissions.filter(s=>s.sid!==sid);
+  // ลบ scores ที่เกี่ยวข้อง
+  scores = scores.filter(sc=>!delSubIds.includes(sc.subid));
+  // ลบ attendance
+  attendance = attendance.filter(a=>a.sid!==sid);
+  // ลบ examScores
+  if(examScores[sid]) delete examScores[sid];
+  // ลบจาก USERS
+  USERS = USERS.filter(u=>u.id!==sid);
+  closeModal();
+  gotoTeacher('students');
+  toast(`ลบ "${name}" แล้ว`,'ok');
+}
+
+/* ── IMPORT MANY ── */
+function openImportModal(){
+  openModal('📋','var(--green-dim)','นำเข้านักเรียนหลายคน',`
+    <div style="font-size:13px;color:var(--ink2);margin-bottom:14px;line-height:1.7">
+      วางรายชื่อทีละบรรทัด รูปแบบ:<br>
+      <code style="background:var(--surface2);border-radius:6px;padding:2px 6px;font-size:12px">ชื่อ นามสกุล [เลขที่] [ห้อง]</code>
+    </div>
+    <div style="background:var(--surface2);border-radius:var(--r8);padding:10px 12px;font-size:12px;color:var(--ink3);margin-bottom:12px;line-height:1.8">
+      ตัวอย่าง:<br>
+      มานะ เรียนดี 1 A<br>
+      วิภา ขยันมาก 2 A<br>
+      ธนา สุขสม 3 B
+    </div>
+    <div class="inp-grid2" style="margin-bottom:12px">
+      <div class="field"><label class="field-label">ชั้น ป.</label>
+        <select class="inp" id="imp-grade">${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${g===4?'selected':''}>${g}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label class="field-label">ห้อง (ค่าเริ่มต้น)</label>
+        <input class="inp" id="imp-room" value="A" placeholder="A">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">รายชื่อ *</label>
+      <textarea class="inp" id="imp-text" placeholder="มานะ เรียนดี 1 A&#10;วิภา ขยันมาก 2 A" style="min-height:120px"></textarea>
+    </div>
+    <div id="imp-preview" style="display:none;background:var(--green-dim);border-radius:var(--r8);padding:10px 12px;font-size:13px;color:var(--green);font-weight:600;margin-bottom:12px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn btn-ghost" onclick="previewImport()">👁️ ตรวจสอบ</button>
+      <button class="btn btn-green" onclick="doImport()">✅ นำเข้า</button>
+    </div>
+  `);
+  document.getElementById('imp-text')?.addEventListener('input', previewImport);
+}
+
+function parseImportText(){
+  const text  = document.getElementById('imp-text')?.value||'';
+  const grade = parseInt(document.getElementById('imp-grade')?.value)||4;
+  const defRoom = document.getElementById('imp-room')?.value.trim()||'A';
+  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+  return lines.map((line,idx)=>{
+    const parts = line.split(/\s+/);
+    const fn   = parts[0]||'';
+    const ln   = parts[1]||'';
+    const no   = parts[2]||'';
+    const room = parts[3]||defRoom;
+    const newId = Math.max(...USERS.map(u=>u.id), 0) + idx + 1;
+    return {fn,ln,no,room,grade,id:newId};
+  }).filter(p=>p.fn&&p.ln);
+}
+
+function previewImport(){
+  const parsed = parseImportText();
+  const el = document.getElementById('imp-preview');
+  if(!el) return;
+  if(parsed.length===0){el.style.display='none';return}
+  el.style.display='block';
+  el.textContent=`พบ ${parsed.length} คน: ${parsed.map(p=>`${p.fn} ${p.ln}`).join(', ')}`;
+}
+
+function doImport(){
+  const parsed = parseImportText();
+  if(parsed.length===0){toast('ไม่พบรายชื่อ กรุณาตรวจสอบรูปแบบ');return}
+  parsed.forEach(p=>{
+    const newId = Math.max(...USERS.map(u=>u.id), 0) + 1;
+    USERS.push({
+      id:newId, role:'student',
+      email:`student${newId}@school.com`, password:'1234',
+      first_name:p.fn, last_name:p.ln,
+      student_no:p.no||String(newId).padStart(5,'0'),
+      grade_level:p.grade, room:p.room, nickname:'',
+    });
+  });
+  closeModal();
+  gotoTeacher('students');
+  toast(`นำเข้า ${parsed.length} คน สำเร็จ ✓`,'ok');
+}
+
+/* ── EXPORT STUDENTS ── */
+async function exportStudentsToSheets(){
+  const rows = STUDENTS.map(s=>({
+    student_firstname:s.first_name, student_lastname:s.last_name,
+    student_no:s.student_no, grade_level:s.grade_level,
+    room:s.room, nickname:s.nickname, email:s.email
+  }));
+  await sendToSheets('save_students',{students:rows});
+}
+
+/* ── ASSIGNMENTS ── */
+function tAssignments(){return`
+  <button class="btn btn-primary" style="margin-bottom:16px" onclick="openAssignModal()">+ สร้างใบงานใหม่</button>
+  ${assignments.map(a=>{
+    const subs=submissions.filter(s=>s.aid===a.id),late=overdue(a.due);
+    return`<div class="card card-body" style="margin-bottom:10px">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="width:48px;height:48px;border-radius:var(--r12);background:${SC[a.subj]||'#5b5ef4'};display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">${a.e}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:15px;margin-bottom:4px">${a.title}</div>
+          <div style="margin-bottom:8px">${subjChip(a.subj)}</div>
+          <div style="font-size:13px;color:var(--ink2)">${a.desc}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+            <span class="tag ${late?'tag-red':'tag-gray'}">📅 ${a.due}${late?' · เลยแล้ว':''}</span>
+            <span class="tag tag-gray">⭐ ${a.max} คะแนน</span>
+            <span class="tag tag-green">📥 ${subs.length}/${STUDENTS.length}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;}).join('')}`;
+}
+
+/* ── SUBMISSIONS ── */
+function tSubmissions(){return`
+  <select class="inp" id="sub-filter" onchange="renderSubList()" style="margin-bottom:14px">
+    <option value="all">ทุกใบงาน</option>
+    ${assignments.map(a=>`<option value="${a.id}">${a.title}</option>`).join('')}
+  </select>
+  <div id="sub-list">${buildSubList('all')}</div>`;
+}
+function buildSubList(f){
+  const list=f==='all'?submissions:submissions.filter(s=>s.aid===parseInt(f));
+  if(!list.length)return`<div style="text-align:center;padding:50px;color:var(--ink3)"><div style="font-size:48px;margin-bottom:10px">📭</div><div style="font-weight:600">ยังไม่มีงานส่ง</div></div>`;
+  return list.map(s=>{const st=gUser(s.sid),a=gAssign(s.aid),sc=gScore(s.id);return`
+  <div class="card card-body" style="margin-bottom:10px">
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div class="ava ava-sm" style="background:${SB[a?.subj]||'#f3f4f6'}">${a?.e||'📄'}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:14px">${st?.first_name} ${st?.last_name}</div>
+        <div style="font-size:13px;color:var(--ink3)">${a?.title}</div>
+        <div style="font-size:12px;color:var(--ink3);margin-top:3px">📁 ${s.file} · ${s.at}</div>
+        ${s.note?`<div style="font-size:13px;color:var(--primary);margin-top:4px;font-style:italic">💬 "${s.note}"</div>`:''}
+        <div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          ${statusTag(s.status)}
+          ${sc?`<span style="font-size:13px;font-weight:700;color:var(--green)">✓ ${sc.score}/${a?.max}</span>`:''}
+        </div>
+      </div>
+      <button class="btn btn-xs ${sc?'btn-green':'btn-primary'}" style="flex-shrink:0" onclick="openScoreModal(${s.id})">${sc?'แก้':'ให้คะแนน'}</button>
+    </div>
+  </div>`;}).join('');
+}
+function renderSubList(){const f=document.getElementById('sub-filter').value;document.getElementById('sub-list').innerHTML=buildSubList(f)}
+
+/* ── EXAM ── */
+let examViewSubj = SUBJECTS[0];
+
+function tExam(){
+  return`
+  <!-- Config bar -->
+  <div class="card card-body" style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div style="font-weight:700;font-size:15px">⚙️ เกณฑ์คะแนนสอบ</div>
+      <button class="btn btn-xs btn-ghost" onclick="openExamConfigModal()">ปรับเกณฑ์</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center">
+      ${[
+        {l:'เก็บ',v:EXAM_CONFIG.keepMax,c:'var(--primary)'},
+        {l:'กลางภาค',v:EXAM_CONFIG.midMax,c:'var(--amber)'},
+        {l:'ปลายภาค',v:EXAM_CONFIG.finalMax,c:'var(--red)'},
+        {l:'รวมเต็ม',v:EXAM_CONFIG.totalMax,c:'var(--green)'},
+      ].map(x=>`<div style="background:var(--surface2);border-radius:var(--r8);padding:8px 4px">
+        <div style="font-weight:900;font-size:18px;color:${x.c}">${x.v}</div>
+        <div style="font-size:10px;color:var(--ink3);font-weight:600">${x.l}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- Subject selector -->
+  <div class="section-label">เลือกวิชา</div>
+  <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none">
+    ${SUBJECTS.map(s=>`<button onclick="selectExamSubj('${s}')" id="es-${s.replace(/[^a-zA-Z]/g,'')}"
+      style="flex-shrink:0;padding:7px 14px;border-radius:var(--r999);border:1.5px solid ${examViewSubj===s?SC[s]||'var(--primary)':'var(--border2)'};background:${examViewSubj===s?(SC[s]||'var(--primary)'):'var(--surface)'};color:${examViewSubj===s?'#fff':'var(--ink2)'};font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">
+      ${s}
+    </button>`).join('')}
+  </div>
+
+  <!-- Score table for selected subject -->
+  <div class="section-label">${examViewSubj} <span style="font-weight:500">· คะแนนเต็ม ${EXAM_CONFIG.totalMax}</span></div>
+  <div class="card" style="overflow:hidden;margin-bottom:14px">
+    <!-- Header -->
+    <div style="display:grid;grid-template-columns:1fr 80px 80px 80px 70px;gap:4px;padding:10px 14px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em">
+      <div>ชื่อ</div>
+      <div style="text-align:center">เก็บ<br><span style="color:var(--primary)">${EXAM_CONFIG.keepMax}</span></div>
+      <div style="text-align:center">กลางภาค<br><span style="color:var(--amber)">${EXAM_CONFIG.midMax}</span></div>
+      <div style="text-align:center">ปลายภาค<br><span style="color:var(--red)">${EXAM_CONFIG.finalMax}</span></div>
+      <div style="text-align:center">รวม<br><span style="color:var(--green)">${EXAM_CONFIG.totalMax}</span></div>
+    </div>
+    <!-- Rows -->
+    ${STUDENTS.map((st,i)=>{
+      const d=getExamData(st.id,examViewSubj);
+      const{total,pct,hasData}=calcExamTotal(d);
+      const g=hasData?calcGrade(pct):null;
+      const scoreBg=(v,max)=>v===null?'var(--surface3)':(v/max>=.7?'#f0fdf4':'#fff7ed');
+      const scoreColor=(v,max)=>v===null?'var(--ink3)':(v/max>=.7?'var(--green)':'var(--amber)');
+      return`<div style="display:grid;grid-template-columns:1fr 80px 80px 80px 70px;gap:4px;padding:10px 14px;border-bottom:1px solid var(--border);align-items:center;cursor:pointer" onclick="openExamEntryModal(${st.id},'${examViewSubj}')">
+        <div>
+          <div style="font-weight:700;font-size:14px">${st.first_name}</div>
+          <div style="font-size:11px;color:var(--ink3)">${st.student_no}</div>
+        </div>
+        <div style="text-align:center">
+          <div style="background:${scoreBg(d.keep,EXAM_CONFIG.keepMax)};border-radius:var(--r8);padding:4px 6px;font-weight:800;font-size:15px;color:${scoreColor(d.keep,EXAM_CONFIG.keepMax)}">${d.keep??'—'}</div>
+        </div>
+        <div style="text-align:center">
+          <div style="background:${scoreBg(d.mid,EXAM_CONFIG.midMax)};border-radius:var(--r8);padding:4px 6px;font-weight:800;font-size:15px;color:${scoreColor(d.mid,EXAM_CONFIG.midMax)}">${d.mid??'—'}</div>
+        </div>
+        <div style="text-align:center">
+          <div style="background:${scoreBg(d.final,EXAM_CONFIG.finalMax)};border-radius:var(--r8);padding:4px 6px;font-weight:800;font-size:15px;color:${scoreColor(d.final,EXAM_CONFIG.finalMax)}">${d.final??'—'}</div>
+        </div>
+        <div style="text-align:center">
+          ${hasData?`<div style="background:${g.bg};border-radius:var(--r8);padding:4px 6px">
+            <div style="font-weight:900;font-size:13px;color:${g.color}">${total}</div>
+            <div style="font-size:10px;font-weight:700;color:${g.color}">${g.label}</div>
+          </div>`:`<div style="color:var(--ink3);font-size:12px">—</div>`}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <!-- Summary all subjects -->
+  <div class="section-label">สรุปคะแนนรวมทุกวิชา</div>
+  ${STUDENTS.map((st,i)=>{
+    const{grandTotal,grandMax,overallPct,grade,details,subjectCount}=getStudentExamSummary(st.id);
+    return`<div class="card card-body" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div class="ava" style="background:${AVA_BG[i%5]}">${AVA[i%5]}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:15px">${st.first_name} ${st.last_name}</div>
+          <div style="font-size:12px;color:var(--ink3)">${subjectCount} วิชา · แตะแถวเพื่อกรอกคะแนน</div>
+        </div>
+        ${grade?`<div style="text-align:center;background:${grade.bg};border-radius:var(--r12);padding:8px 12px;min-width:56px">
+          <div style="font-weight:900;font-size:16px;color:${grade.color}">${grade.label}</div>
+          <div style="font-size:11px;color:${grade.color};font-weight:600">${overallPct}%</div>
+        </div>`:`<div style="font-size:13px;color:var(--ink3)">ยังไม่มีข้อมูล</div>`}
+      </div>
+      ${SUBJECTS.map(subj=>{
+        const d=details[subj];
+        if(!d.hasData)return'';
+        const g2=calcGrade(d.pct??0);
+        return`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+          ${subjChip(subj)}
+          <div style="flex:1;display:flex;gap:4px;align-items:center">
+            <span style="font-size:12px;color:var(--ink3)">เก็บ <b>${d.keep??'—'}</b></span>
+            <span style="color:var(--border2)">·</span>
+            <span style="font-size:12px;color:var(--ink3)">กลาง <b>${d.mid??'—'}</b></span>
+            <span style="color:var(--border2)">·</span>
+            <span style="font-size:12px;color:var(--ink3)">ปลาย <b>${d.final??'—'}</b></span>
+          </div>
+          <span style="font-weight:800;font-size:14px;color:${g2.color}">${d.total}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('')}
+
+  <button class="btn btn-sheets" onclick="exportExamToSheets()">📊 Export คะแนนสอบ</button>`;
+}
+
+function selectExamSubj(subj){
+  examViewSubj=subj;
+  gotoTeacher('exam');
+}
+
+function openExamEntryModal(sid, subj){
+  const st=gUser(sid),d=getExamData(sid,subj);
+  openModal('📝','#fdf2f8',`กรอกคะแนน — ${subj}`,`
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface2);border-radius:var(--r12);margin-bottom:18px">
+      <div class="ava ava-sm" style="background:${AVA_BG[STUDENTS.findIndex(s=>s.id===sid)%5]}">${AVA[STUDENTS.findIndex(s=>s.id===sid)%5]}</div>
+      <div>
+        <div style="font-weight:700;font-size:15px">${st?.first_name} ${st?.last_name}</div>
+        <div style="font-size:12px;color:var(--ink3)">${subjChip(subj)}</div>
+      </div>
+    </div>
+
+    <!-- Keep score -->
+    <div style="background:var(--primary-dim);border-radius:var(--r12);padding:14px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div>
+          <div style="font-weight:800;font-size:15px;color:var(--primary)">📋 คะแนนเก็บ</div>
+          <div style="font-size:12px;color:var(--ink3)">เต็ม ${EXAM_CONFIG.keepMax} คะแนน</div>
+        </div>
+        <div style="font-weight:900;font-size:22px;color:var(--primary)">${d.keep??'—'}</div>
+      </div>
+      <input class="inp" type="number" id="ex-keep" value="${d.keep??''}" placeholder="0–${EXAM_CONFIG.keepMax}" min="0" max="${EXAM_CONFIG.keepMax}">
+    </div>
+
+    <!-- Mid exam -->
+    <div style="background:var(--amber-dim);border-radius:var(--r12);padding:14px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div>
+          <div style="font-weight:800;font-size:15px;color:var(--amber)">📄 สอบกลางภาค</div>
+          <div style="font-size:12px;color:var(--ink3)">เต็ม ${EXAM_CONFIG.midMax} คะแนน</div>
+        </div>
+        <div style="font-weight:900;font-size:22px;color:var(--amber)">${d.mid??'—'}</div>
+      </div>
+      <input class="inp" type="number" id="ex-mid" value="${d.mid??''}" placeholder="0–${EXAM_CONFIG.midMax}" min="0" max="${EXAM_CONFIG.midMax}">
+    </div>
+
+    <!-- Final exam -->
+    <div style="background:var(--red-dim);border-radius:var(--r12);padding:14px;margin-bottom:18px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div>
+          <div style="font-weight:800;font-size:15px;color:var(--red)">📋 สอบปลายภาค</div>
+          <div style="font-size:12px;color:var(--ink3)">เต็ม ${EXAM_CONFIG.finalMax} คะแนน</div>
+        </div>
+        <div style="font-weight:900;font-size:22px;color:var(--red)">${d.final??'—'}</div>
+      </div>
+      <input class="inp" type="number" id="ex-final" value="${d.final??''}" placeholder="0–${EXAM_CONFIG.finalMax}" min="0" max="${EXAM_CONFIG.finalMax}">
+    </div>
+
+    <!-- Live preview -->
+    <div id="ex-preview" style="background:var(--surface2);border-radius:var(--r12);padding:12px 14px;margin-bottom:16px;text-align:center;font-size:13px;color:var(--ink3)">
+      กรอกคะแนนเพื่อดูผลรวม
+    </div>
+
+    <button class="btn btn-primary" onclick="saveExamEntry(${sid},'${subj}')">💾 บันทึกคะแนน</button>
+  `);
+  // Live preview
+  ['ex-keep','ex-mid','ex-final'].forEach(id=>{
+    document.getElementById(id)?.addEventListener('input',updateExamPreview);
+  });
+  updateExamPreview();
+}
+
+function updateExamPreview(){
+  const k=parseFloat(document.getElementById('ex-keep')?.value)||0;
+  const m=parseFloat(document.getElementById('ex-mid')?.value)||0;
+  const f=parseFloat(document.getElementById('ex-final')?.value)||0;
+  const t=k+m+f;
+  const pct=Math.round(t/EXAM_CONFIG.totalMax*100);
+  const g=calcGrade(pct);
+  const el=document.getElementById('ex-preview');
+  if(el) el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-evenly">
+    <div><div style="font-size:11px;color:var(--ink3)">รวม</div><div style="font-weight:900;font-size:22px;color:var(--ink)">${t}/${EXAM_CONFIG.totalMax}</div></div>
+    <div><div style="font-size:11px;color:var(--ink3)">เปอร์เซ็นต์</div><div style="font-weight:900;font-size:22px;color:${g.color}">${pct}%</div></div>
+    <div style="background:${g.bg};border-radius:var(--r12);padding:8px 14px"><div style="font-weight:900;font-size:20px;color:${g.color}">${g.label}</div><div style="font-size:11px;color:${g.color}">GPA ${g.grade}</div></div>
+  </div>`;
+}
+
+function saveExamEntry(sid, subj){
+  const keepV=document.getElementById('ex-keep').value;
+  const midV =document.getElementById('ex-mid').value;
+  const finV =document.getElementById('ex-final').value;
+  const toNum=v=>v===''?null:parseFloat(v);
+  if(!examScores[sid])examScores[sid]={};
+  examScores[sid][subj]={
+    keep: toNum(keepV),
+    mid:  toNum(midV),
+    final:toNum(finV),
+  };
+  closeModal();gotoTeacher('exam');toast('บันทึกคะแนนสอบแล้ว ✓','ok');
+}
+
+function openExamConfigModal(){
+  openModal('⚙️','var(--primary-dim)','ปรับเกณฑ์คะแนนสอบ',`
+    <div style="font-size:13px;color:var(--ink3);margin-bottom:16px">ปรับคะแนนเต็มแต่ละประเภท (รวมต้องได้ 100)</div>
+    ${[
+      {id:'cfg-keep', label:'📋 คะแนนเก็บ', val:EXAM_CONFIG.keepMax, color:'var(--primary)'},
+      {id:'cfg-mid',  label:'📄 สอบกลางภาค',val:EXAM_CONFIG.midMax,  color:'var(--amber)'},
+      {id:'cfg-final',label:'📋 สอบปลายภาค',val:EXAM_CONFIG.finalMax,color:'var(--red)'},
+    ].map(f=>`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="font-weight:700;font-size:14px;color:${f.color};flex:1">${f.label}</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <input class="inp" type="number" id="${f.id}" value="${f.val}" min="0" max="100" style="width:80px;padding:0 12px;height:40px;text-align:center">
+        <span style="font-size:13px;color:var(--ink3)">คะแนน</span>
+      </div>
+    </div>`).join('')}
+    <div id="cfg-sum-msg" style="padding:10px 12px;border-radius:var(--r8);font-size:13px;font-weight:600;margin-bottom:14px;background:var(--surface2);color:var(--ink2)">
+      รวม: กดบันทึกเพื่อตรวจสอบ
+    </div>
+    <button class="btn btn-primary" onclick="saveExamConfig()">บันทึกเกณฑ์</button>
+  `);
+}
+
+function saveExamConfig(){
+  const k=parseInt(document.getElementById('cfg-keep').value)||0;
+  const m=parseInt(document.getElementById('cfg-mid').value)||0;
+  const f=parseInt(document.getElementById('cfg-final').value)||0;
+  const total=k+m+f;
+  if(total!==100){
+    document.getElementById('cfg-sum-msg').style.cssText='padding:10px 12px;border-radius:var(--r8);font-size:13px;font-weight:600;margin-bottom:14px;background:var(--red-dim);color:var(--red)';
+    document.getElementById('cfg-sum-msg').textContent=`⚠️ รวมได้ ${total} คะแนน ต้องรวมเป็น 100 พอดี`;
+    return;
+  }
+  EXAM_CONFIG.keepMax=k;EXAM_CONFIG.midMax=m;EXAM_CONFIG.finalMax=f;EXAM_CONFIG.totalMax=100;
+  closeModal();gotoTeacher('exam');toast('บันทึกเกณฑ์สำเร็จ ✓','ok');
+}
+
+async function exportExamToSheets(){
+  const rows=[];
+  STUDENTS.forEach(st=>{
+    SUBJECTS.forEach(subj=>{
+      const d=getExamData(st.id,subj);
+      const{total,pct,hasData}=calcExamTotal(d);
+      if(hasData){
+        const g=calcGrade(pct??0);
+        rows.push({student_firstname:st.first_name,student_lastname:st.last_name,student_no:st.student_no,subject:subj,keep:d.keep??'',mid:d.mid??'',final:d.final??'',total,percent:pct,grade:g.label,gpa:g.grade});
+      }
+    });
+  });
+  await sendToSheets('save_exam_scores',{scores:rows});
+  toast('Export คะแนนสอบสำเร็จ ✓','ok');
+}
+
+/* ── SCORES ── */
+function tScores(){return STUDENTS.map((st,i)=>{
+  const{tot,max,pct,grade,stSubs,stSc}=getStudentGradeData(st.id);
+  return`<div class="card card-body" style="margin-bottom:10px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div class="ava" style="background:${AVA_BG[i%5]}">${AVA[i%5]}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:15px">${st.first_name} ${st.last_name}</div>
+        <div class="prog" style="margin-top:7px"><div class="prog-fill" style="width:${pct}%;background:${grade.color}"></div></div>
+      </div>
+      <div style="text-align:right">
+        ${stSc.length?`<div style="font-weight:800;font-size:15px;color:${grade.color}">${tot}/${max}</div><div class="grade-pill" style="background:${grade.bg};margin-top:4px"><span class="grade-letter" style="color:${grade.color}">${grade.label}</span></div>`:'<div style="font-size:13px;color:var(--ink3)">—</div>'}
+      </div>
+    </div>
+    ${stSubs.length===0?`<div style="font-size:13px;color:var(--ink3)">ยังไม่มีงานส่ง</div>`:
+      stSubs.map(s=>{const a=gAssign(s.aid),sc=gScore(s.id);return`
+      <div class="row" style="padding:9px 0">
+        <div class="row-left"><div class="row-title" style="font-size:13px">${a?.e} ${a?.title}</div></div>
+        <span style="font-weight:700;font-size:14px;color:${sc?'var(--primary)':'var(--ink3)'}">${sc?`${sc.score}/${a?.max}`:'รอตรวจ'}</span>
+      </div>`;}).join('')}
+  </div>`;}).join('')}
+
+/* ── GRADES ── */
+function tGrades(){
+  return`
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div class="section-label" style="margin:0">เกณฑ์การให้เกรด</div>
+    <button class="btn btn-xs btn-ghost" onclick="openGradeCriteriaModal()">⚙️ ปรับเกณฑ์</button>
+  </div>
+  <!-- Criteria mini -->
+  <div class="card card-p12" style="margin-bottom:16px">
+    <div class="gc-grid">
+      ${GRADE_CRITERIA.map(g=>`<div class="gc-box" style="background:${g.bg}">
+        <div style="font-size:14px">${g.emoji}</div>
+        <div style="font-weight:900;font-size:15px;color:${g.color}">${g.label}</div>
+        <div style="font-size:10px;color:${g.color};opacity:.8">≥${g.min}%</div>
+        <div style="font-size:10px;color:var(--ink3)">GPA ${g.grade}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <!-- Grade per student -->
+  <div class="section-label">ผลการเรียนทุกคน</div>
+  ${STUDENTS.map((st,i)=>{
+    const{tot,max,pct,grade,bySubj}=getStudentGradeData(st.id);
+    return`<div class="card card-body" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div class="ava" style="background:${AVA_BG[i%5]}">${AVA[i%5]}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:15px">${st.first_name} ${st.last_name}</div>
+          <div style="font-size:12px;color:var(--ink3)">${st.student_no} · ป.${st.grade_level}/${st.room}</div>
+          <div class="prog" style="margin-top:7px"><div class="prog-fill" style="width:${pct}%;background:${grade.color}"></div></div>
+        </div>
+        <div style="text-align:center;background:${grade.bg};border-radius:var(--r12);padding:10px 12px;min-width:60px;flex-shrink:0">
+          <div style="font-size:20px">${grade.emoji}</div>
+          <div style="font-weight:900;font-size:18px;color:${grade.color};line-height:1.1">${grade.label}</div>
+          <div style="font-size:10px;color:var(--ink3);margin-top:2px">GPA ${grade.grade}</div>
+          <div style="font-size:11px;font-weight:700;color:${grade.color}">${pct}%</div>
+        </div>
+      </div>
+      ${Object.keys(bySubj).length===0?`<div style="font-size:13px;color:var(--ink3)">ยังไม่มีข้อมูล</div>`:''}
+      ${Object.entries(bySubj).map(([subj,d])=>{
+        const sp=d.max?Math.round(d.tot/d.max*100):0,sg=calcGrade(sp);
+        return`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+          ${subjChip(subj)}
+          <div class="prog" style="flex:1"><div class="prog-fill" style="width:${sp}%;background:${sg.color}"></div></div>
+          <span style="font-weight:700;font-size:13px;color:${sg.color};min-width:24px;text-align:right">${sg.label}</span>
+        </div>`;}).join('')}
+    </div>`;
+  }).join('')}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+    <button class="btn btn-primary" onclick="openGradeSummaryModal()">📄 สรุปผล</button>
+    <button class="btn btn-sheets" onclick="exportGradeToSheets()">📊 Export</button>
+  </div>`;
+}
+
+function openGradeCriteriaModal(){
+  openModal('⚙️','var(--green-dim)','ปรับเกณฑ์เกรด',`
+    <div style="font-size:13px;color:var(--ink3);margin-bottom:16px">ปรับ % ขั้นต่ำของแต่ละเกรด</div>
+    ${GRADE_CRITERIA.map((g,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div style="width:36px;height:36px;border-radius:var(--r8);background:${g.bg};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${g.emoji}</div>
+      <span style="background:${g.bg};color:${g.color};border-radius:var(--r999);padding:3px 12px;font-weight:900;font-size:14px;min-width:38px;text-align:center">${g.label}</span>
+      <div style="flex:1;display:flex;align-items:center;gap:6px">
+        <span style="font-size:12px;color:var(--ink3)">≥</span>
+        <input class="inp" type="number" id="gc-${i}" value="${g.min}" min="0" max="100" style="padding:0 12px;height:40px">
+        <span style="font-size:12px;color:var(--ink3)">%</span>
+      </div>
+      <span style="font-size:12px;color:var(--ink3);white-space:nowrap">GPA ${g.grade}</span>
+    </div>`).join('')}
+    <button class="btn btn-green" style="margin-top:4px" onclick="saveGradeCriteria()">บันทึกเกณฑ์</button>
+  `);
+}
+function saveGradeCriteria(){GRADE_CRITERIA.forEach((g,i)=>{const v=parseInt(document.getElementById(`gc-${i}`).value);if(!isNaN(v))g.min=v});closeModal();gotoTeacher('grades');toast('บันทึกเกณฑ์เกรดแล้ว ✓','ok')}
+
+function openGradeSummaryModal(){
+  const rows=STUDENTS.map(st=>{const{tot,max,pct,grade}=getStudentGradeData(st.id);return{st,tot,max,pct,grade}});
+  const avg=(rows.reduce((a,r)=>a+parseFloat(r.grade.grade),0)/rows.length).toFixed(2);
+  openModal('📄','var(--primary-dim)','สรุปผลการเรียน',`
+    <div style="overflow-x:auto;margin-bottom:16px">
+      <table class="gtable" style="width:100%">
+        <thead><tr>
+          <th>ชื่อ</th><th style="text-align:center">คะแนน</th><th style="text-align:center">%</th><th style="text-align:center">เกรด</th><th>GPA</th>
+        </tr></thead>
+        <tbody>
+          ${rows.map(r=>`<tr>
+            <td style="font-weight:600">${r.st.first_name}</td>
+            <td style="text-align:center">${r.tot}/${r.max}</td>
+            <td style="text-align:center;font-weight:700;color:${r.grade.color}">${r.pct}%</td>
+            <td style="text-align:center"><span class="tag" style="background:${r.grade.bg};color:${r.grade.color}">${r.grade.label}</span></td>
+            <td style="font-weight:800;color:${r.grade.color}">${r.grade.grade}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="background:var(--surface2);border-radius:var(--r12);padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-weight:700;font-size:14px">GPA เฉลี่ยห้อง</span>
+        <span style="font-weight:900;font-size:18px;color:var(--primary)">${avg}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${GRADE_CRITERIA.map(g=>{const c=rows.filter(r=>r.grade.label===g.label).length;return c?`<span class="tag" style="background:${g.bg};color:${g.color}">${g.label} · ${c} คน</span>`:''}).join('')}
+      </div>
+    </div>
+    <button class="btn btn-sheets" style="margin-top:14px" onclick="exportGradeToSheets()">📊 Export ไป Sheets</button>
+  `);
+}
+
+/* ── ATTENDANCE ── */
+function tAttendance(){
+  const todayA=attendance.filter(a=>a.date===TODAY);
+  const prs=todayA.filter(a=>a.status==='present').length;
+  const dates=[...new Set(attendance.map(a=>a.date))].sort().reverse();
+  return`
+  <div class="hero-card" style="background:linear-gradient(135deg,#0891b2,#06b6d4);margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <span style="font-size:38px" class="float">📅</span>
+      <div>
+        <div style="color:rgba(255,255,255,.75);font-size:13px">${TODAY}</div>
+        <div style="color:#fff;font-size:30px;font-weight:900;line-height:1">${prs}/${STUDENTS.length}</div>
+        <div style="color:rgba(255,255,255,.75);font-size:13px">คนมาเรียน</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+    <button class="btn btn-primary" onclick="openAttModal()">เช็คชื่อวันนี้</button>
+    <button class="btn btn-sheets" onclick="sendAttToSheets()">📊 ส่ง Sheets</button>
+  </div>
+  <div class="section-label">ประวัติย้อนหลัง</div>
+  ${dates.map(date=>{const dayA=attendance.filter(a=>a.date===date);return`
+  <div class="card card-body" style="margin-bottom:10px">
+    <div style="font-weight:700;font-size:14px;color:var(--cyan);margin-bottom:10px">📅 ${date}</div>
+    ${dayA.map(a=>{const st=gUser(a.sid);return`
+    <div class="row" style="padding:9px 0">
+      <div class="row-left"><div class="row-title" style="font-size:14px">${st?.first_name} ${st?.last_name}</div></div>
+      ${statusTag(a.status==='late'?'late_att':a.status)}
+    </div>`;}).join('')}
+  </div>`;}).join('')}`;
+}
+async function sendAttToSheets(){const records=attendance.filter(a=>a.date===TODAY).map(a=>{const st=gUser(a.sid);return{first_name:st?.first_name,last_name:st?.last_name,student_no:st?.student_no,grade_level:st?.grade_level,room:st?.room,status:a.status,note:a.note||''}});await sendToSheets('save_attendance',{date:TODAY,records})}
+
+/* ── ANNOUNCEMENTS ── */
+function tAnnouncements(){return`
+  <button class="btn btn-amber" style="margin-bottom:16px" onclick="openAnModal()">+ โพสต์ประกาศใหม่</button>
+  ${announcements.map(a=>`
+  <div class="card card-body" style="border-left:3px solid var(--amber);margin-bottom:10px">
+    <div style="font-size:26px;margin-bottom:8px">${a.e}</div>
+    <div style="font-weight:700;font-size:15px">${a.title}</div>
+    <div style="font-size:12px;color:var(--ink3);margin:4px 0 10px">📅 ${a.at}</div>
+    <div style="font-size:14px;color:var(--ink2);line-height:1.7">${a.body}</div>
+  </div>`).join('')}`;
+}
+
+/* ── REPORTS ── */
+function tReports(){
+  const top=STUDENTS.map(st=>{const scs=submissions.filter(s=>s.sid===st.id).map(s=>gScore(s.id)).filter(Boolean);return{...st,tot:scs.reduce((a,b)=>a+b.score,0)}}).sort((a,b)=>b.tot-a.tot);
+  const medals=['🥇','🥈','🥉'];
+  const avgGpa=(STUDENTS.reduce((a,st)=>{const{grade}=getStudentGradeData(st.id);return a+parseFloat(grade.grade)},0)/STUDENTS.length).toFixed(2);
+  return`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+    <button class="btn btn-sheets" onclick="exportAllToSheets()">⬆️ Export ทั้งหมด</button>
+    <button class="btn btn-ghost" onclick="openSheetsConfig()">⚙️ Sheets</button>
+  </div>
+  <!-- Grade overview -->
+  <div class="section-label">ภาพรวมเกรด</div>
+  <div class="card card-body" style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+      <span style="font-weight:700">GPA เฉลี่ยห้อง</span>
+      <span style="font-weight:900;font-size:18px;color:var(--primary)">${avgGpa}</span>
+    </div>
+    ${STUDENTS.map((st,i)=>{const{pct,grade}=getStudentGradeData(st.id);return`
+    <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:16px">${AVA[i%5]}</span>
+      <span style="font-weight:600;font-size:14px;flex:1">${st.first_name}</span>
+      <div class="prog" style="flex:2"><div class="prog-fill" style="width:${pct}%;background:${grade.color}"></div></div>
+      <span class="tag" style="background:${grade.bg};color:${grade.color};min-width:32px;justify-content:center">${grade.label}</span>
+    </div>`;}).join('')}
+  </div>
+  <!-- Top scores -->
+  <div class="section-label">Top คะแนน</div>
+  <div class="card card-body" style="margin-bottom:10px">
+    ${top.map((s,i)=>`<div class="row">
+      <span style="font-size:22px">${medals[i]||`${i+1}.`}</span>
+      <div class="row-left"><div class="row-title">${s.first_name} ${s.last_name}</div></div>
+      <span style="font-weight:800;font-size:16px;color:var(--primary)">${s.tot}</span>
+    </div>`).join('')}
+  </div>
+  <!-- Submission -->
+  <div class="section-label">การส่งงาน</div>
+  <div class="card card-body" style="margin-bottom:10px">
+    ${assignments.map(a=>{const subs=submissions.filter(s=>s.aid===a.id),pct=Math.round(subs.length/STUDENTS.length*100);return`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-weight:600;font-size:13px">${a.e} ${a.title}</span>
+        <span style="font-weight:700;font-size:13px;color:var(--primary)">${pct}%</span>
+      </div>
+      <div class="prog"><div class="prog-fill" style="width:${pct}%;background:${pct===100?'var(--green)':'var(--primary)'}"></div></div>
+      <div style="display:flex;gap:8px;margin-top:5px;font-size:11px;font-weight:600">
+        <span style="color:var(--green)">✓ ${subs.length}</span>
+        <span style="color:var(--red)">✗ ${STUDENTS.length-subs.length}</span>
+        <span style="color:var(--amber)">⏰ ${subs.filter(s=>s.status==='late').length}</span>
+      </div>
+    </div>`;}).join('')}
+  </div>
+  <!-- Attendance -->
+  <div class="section-label">การเข้าเรียน</div>
+  <div class="card card-body">
+    ${STUDENTS.map((st,i)=>{const atts=attendance.filter(a=>a.sid===st.id),prs=atts.filter(a=>a.status==='present').length,pct=atts.length?Math.round(prs/atts.length*100):0,c=pct>=80?'var(--green)':'var(--red)';return`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-weight:600;font-size:13px">${AVA[i%5]} ${st.first_name}</span>
+        <span style="font-weight:700;font-size:13px;color:${c}">${pct}%</span>
+      </div>
+      <div class="prog"><div class="prog-fill" style="width:${pct}%;background:${c}"></div></div>
+    </div>`;}).join('')}
+  </div>`;
+}
+
+/* ── TEACHER MODALS ── */
+function openAssignModal(){
+  openModal('📚','#fffbeb','สร้างใบงาน',`
+    <div class="field"><label class="field-label">ชื่อใบงาน *</label><input class="inp" id="a-t" placeholder="ชื่อใบงาน..."></div>
+    <div class="field"><label class="field-label">วิชา</label><select class="inp" id="a-s">${['คณิตศาสตร์','ภาษาไทย','วิทยาศาสตร์','สังคมศึกษา','ภาษาอังกฤษ'].map(s=>`<option>${s}</option>`).join('')}</select></div>
+    <div class="field"><label class="field-label">รายละเอียด</label><textarea class="inp" id="a-d" placeholder="รายละเอียด..."></textarea></div>
+    <div class="inp-grid2">
+      <div class="field"><label class="field-label">ครบกำหนด *</label><input class="inp" type="date" id="a-due"></div>
+      <div class="field"><label class="field-label">คะแนนเต็ม</label><input class="inp" type="number" id="a-max" value="10"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn btn-primary" onclick="saveAssign()">สร้างใบงาน</button>
+      <button class="btn btn-sheets" onclick="saveAssign(true)">+ ส่ง Sheets</button>
+    </div>`);
+}
+async function saveAssign(ws=false){
+  const EMOJI={'คณิตศาสตร์':'🔢','ภาษาไทย':'✍️','วิทยาศาสตร์':'🔬','สังคมศึกษา':'🗺️','ภาษาอังกฤษ':'🔤'};
+  const t=document.getElementById('a-t').value.trim(),due=document.getElementById('a-due').value;
+  if(!t||!due){toast('กรุณากรอกชื่อและวันครบกำหนด');return}
+  const s=document.getElementById('a-s').value,desc=document.getElementById('a-d').value,max=parseInt(document.getElementById('a-max').value)||10;
+  assignments.push({id:assignments.length+1,tid:1,title:t,subj:s,desc,due,max,e:EMOJI[s]||'📄'});
+  if(ws)await sendToSheets('save_assignment',{title:t,subject:s,description:desc,due_date:due,full_score:max});
+  closeModal();gotoTeacher('assignments');toast(ws?'สร้างและส่ง Sheets แล้ว ✓':'สร้างใบงานสำเร็จ ✓','ok');
+}
+function openAnModal(){
+  openModal('📢','#fef9ee','โพสต์ประกาศ',`
+    <div class="field"><label class="field-label">หัวข้อ *</label><input class="inp" id="an-t" placeholder="หัวข้อ..."></div>
+    <div class="field"><label class="field-label">เนื้อหา *</label><textarea class="inp" id="an-b" placeholder="เนื้อหา..."></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn btn-amber" onclick="saveAn()">โพสต์ประกาศ</button>
+      <button class="btn btn-sheets" onclick="saveAn(true)">+ ส่ง Sheets</button>
+    </div>`);
+}
+async function saveAn(ws=false){
+  const t=document.getElementById('an-t').value.trim(),b=document.getElementById('an-b').value.trim();
+  if(!t||!b){toast('กรุณากรอกข้อมูลให้ครบ');return}
+  announcements.unshift({id:announcements.length+1,title:t,body:b,at:TODAY,e:'📢'});
+  if(ws)await sendToSheets('save_announcement',{title:t,content:b});
+  closeModal();gotoTeacher('announcements');toast('โพสต์ประกาศแล้ว ✓','ok');
+}
+
+let attMap={};
+function openAttModal(){
+  STUDENTS.forEach(s=>{attMap[s.id]=attMap[s.id]||'present'});
+  openModal('📋','var(--cyan-dim)',`เช็คชื่อ ${TODAY}`,`
+    ${STUDENTS.map(s=>`<div class="att-row">
+      <div style="font-weight:600;font-size:15px">${s.first_name} ${s.last_name}</div>
+      <div class="att-group">
+        <button class="att-btn ${attMap[s.id]==='present'?'sp':''}" id="ap-${s.id}" onclick="setAtt(${s.id},'present')">✓ มา</button>
+        <button class="att-btn ${attMap[s.id]==='late'?'sl':''}" id="al-${s.id}" onclick="setAtt(${s.id},'late')">สาย</button>
+        <button class="att-btn ${attMap[s.id]==='absent'?'sa':''}" id="aa-${s.id}" onclick="setAtt(${s.id},'absent')">ขาด</button>
+      </div>
+    </div>`).join('')}
+    <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn btn-green" onclick="saveAtt()">บันทึก</button>
+      <button class="btn btn-sheets" onclick="saveAtt(true)">+ ส่ง Sheets</button>
+    </div>`);
+}
+function setAtt(sid,v){
+  attMap[sid]=v;
+  ['p','l','a'].forEach(x=>{const b=document.getElementById(`a${x}-${sid}`);if(b)b.className='att-btn'+({p:'present',l:'late',a:'absent'}[x]===v?` s${x}`:'')});
+}
+async function saveAtt(ws=false){
+  const newA=Object.entries(attMap).map(([sid,status],i)=>({id:attendance.length+i+1,sid:parseInt(sid),date:TODAY,status,note:''}));
+  attendance=[...attendance.filter(a=>a.date!==TODAY),...newA];
+  if(ws){const records=STUDENTS.map(st=>({first_name:st.first_name,last_name:st.last_name,student_no:st.student_no,grade_level:st.grade_level,room:st.room,status:attMap[st.id]||'absent',note:''}));await sendToSheets('save_attendance',{date:TODAY,records})}
+  closeModal();gotoTeacher('attendance');toast(ws?'บันทึกและส่ง Sheets แล้ว ✓':'บันทึกการเช็คชื่อแล้ว ✓','ok');
+}
+function openScoreModal(subId){
+  const s=submissions.find(x=>x.id===subId);if(!s)return;
+  const st=gUser(s.sid),a=gAssign(s.aid),sc=gScore(s.id);
+  openModal('⭐','#fffbeb','ให้คะแนน',`
+    <div style="background:${SB[a?.subj]||'var(--surface2)'};border-radius:var(--r12);padding:14px;margin-bottom:16px;border:1px solid var(--border)">
+      <div style="font-weight:700;font-size:15px">${st?.first_name} ${st?.last_name}</div>
+      <div style="font-size:13px;color:var(--ink3);margin-top:2px">${a?.e} ${a?.title} · เต็ม ${a?.max} คะแนน</div>
+      <div style="font-size:12px;color:var(--ink3)">📁 ${s.file}</div>
+      ${s.note?`<div style="font-size:13px;color:var(--primary);margin-top:4px">💬 "${s.note}"</div>`:''}
+    </div>
+    <div class="field"><label class="field-label">คะแนน (เต็ม ${a?.max}) *</label><input class="inp" type="number" id="sc-v" value="${sc?.score||''}" placeholder="0"></div>
+    <div class="field"><label class="field-label">ความคิดเห็น</label><textarea class="inp" id="sc-c" placeholder="ความคิดเห็นของครู...">${sc?.comment||''}</textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn btn-green" onclick="saveSc(${subId},${a?.max})">บันทึก</button>
+      <button class="btn btn-sheets" onclick="saveSc(${subId},${a?.max},true)">+ ส่ง Sheets</button>
+    </div>`);
+}
+async function saveSc(subId,maxSc,ws=false){
+  const v=parseInt(document.getElementById('sc-v').value);if(isNaN(v)){toast('กรุณาใส่คะแนน');return}if(v>maxSc){toast(`คะแนนเกิน ${maxSc}`);return}
+  const comment=document.getElementById('sc-c').value;
+  scores=scores.filter(s=>s.subid!==subId);scores.push({id:scores.length+1,subid:subId,score:v,comment,at:TODAY});
+  if(ws){const s=submissions.find(x=>x.id===subId),st=gUser(s?.sid),a=gAssign(s?.aid);await sendToSheets('save_score',{student_firstname:st?.first_name,student_lastname:st?.last_name,student_no:st?.student_no,assignment_title:a?.title,subject:a?.subj,score:v,full_score:maxSc,comment})}
+  closeModal();gotoTeacher(tTab);toast(ws?'บันทึกและส่ง Sheets แล้ว ✓':'บันทึกคะแนนแล้ว ✓','ok');
+}
+
+/* ══════════════════════════ STUDENT ══════════════════════════ */
+const S_TABS=[
+  {k:'home', e:'🏠',label:'หน้าหลัก'},
+  {k:'assignments',e:'📚',label:'ใบงาน'},
+  {k:'scores',e:'🎓',label:'เกรด'},
+  {k:'exam',e:'📝',label:'คะแนนสอบ'},
+  {k:'attendance',e:'📅',label:'เข้าเรียน'},
+  {k:'announcements',e:'📢',label:'ประกาศ'},
+];
+let sTab='home';
+
+const S_TAB_COLORS={home:'var(--green-dim)',assignments:'#fffbeb',scores:'var(--green-dim)',exam:'#fdf2f8',attendance:'#cffafe',announcements:'#fff7ed'};
+
+function initStudent(){
+  document.getElementById('s-sub').textContent=`${ME.first_name} · ป.${ME.grade_level}/${ME.room}`;
+  document.getElementById('s-nav').innerHTML=S_TABS.map(t=>`<button class="bnav-btn" id="sn-${t.k}" onclick="gotoStudent('${t.k}')"><span class="nb-icon">${t.e}</span><span class="nb-label">${t.label}</span></button>`).join('');
+  gotoStudent('home');
+}
+function gotoStudent(k){
+  sTab=k;
+  S_TABS.forEach(t=>{const b=document.getElementById(`sn-${t.k}`);if(b)b.className='bnav-btn'+(t.k===k?' s-on':'')});
+  const tab=S_TABS.find(t=>t.k===k);
+  document.getElementById('s-icon').textContent=tab.e;
+  document.getElementById('s-title').textContent=tab.label;
+  document.getElementById('s-badge').style.background=S_TAB_COLORS[k]||'var(--green-dim)';
+  const btn=document.getElementById(`sn-${k}`);if(btn)btn.scrollIntoView({inline:'center',behavior:'smooth'});
+  const body=document.getElementById('s-body');
+  body.innerHTML=renderS(k);animBody(body);
+  document.querySelector('#pg-student .page-scroll').scrollTop=0;
+}
+function renderS(k){switch(k){case 'home':return sHome();case 'assignments':return sAssignments();case 'scores':return sScores();case 'exam':return sExam();case 'attendance':return sAttendance();case 'announcements':return sAnnouncements();default:return ''}}
+
+/* ── S HOME ── */
+function sHome(){
+  const mySubs=submissions.filter(s=>s.sid===ME.id);
+  const pending=assignments.filter(a=>!mySubs.find(s=>s.aid===a.id));
+  const myAtt=attendance.filter(a=>a.sid===ME.id);
+  const prs=myAtt.filter(a=>a.status==='present').length;
+  const attPct=myAtt.length?Math.round(prs/myAtt.length*100):0;
+  const{grade}=getStudentGradeData(ME.id);
+  return`
+  <div class="hero-card" style="background:linear-gradient(135deg,#16a34a,#0891b2);margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:14px">
+      <span style="font-size:44px;line-height:1" class="float">${AVA[ME.id%5]}</span>
+      <div>
+        <div style="color:rgba(255,255,255,.75);font-size:13px">สวัสดี!</div>
+        <div style="color:#fff;font-size:20px;font-weight:800">${ME.first_name} 👋</div>
+        <div style="color:rgba(255,255,255,.65);font-size:12px">ป.${ME.grade_level}/${ME.room} · เลขที่ ${ME.student_no}</div>
+      </div>
+      <div style="margin-left:auto;text-align:center;background:${grade.bg};border-radius:var(--r12);padding:8px 12px">
+        <div style="font-weight:900;font-size:20px;color:${grade.color}">${grade.label}</div>
+        <div style="font-size:10px;color:var(--ink3)">เกรด</div>
+      </div>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-tile" style="background:${pending.length===0?'linear-gradient(135deg,#16a34a,#22c55e)':'linear-gradient(135deg,#d97706,#f59e0b)'}" onclick="gotoStudent('assignments')">
+      <div class="st-icon">${pending.length===0?'🎉':'📝'}</div><div class="st-num">${pending.length}</div><div class="st-label">งานค้างส่ง</div>
+    </div>
+    <div class="stat-tile" style="background:${attPct>=80?'linear-gradient(135deg,#0891b2,#06b6d4)':'linear-gradient(135deg,#dc2626,#ef4444)'}" onclick="gotoStudent('attendance')">
+      <div class="st-icon">📅</div><div class="st-num">${attPct}%</div><div class="st-label">เข้าเรียน</div>
+    </div>
+  </div>
+  ${pending.length?`
+  <div class="section-label">งานที่ต้องส่ง</div>
+  <div class="card card-body" style="border-left:3px solid var(--amber)">
+    ${pending.map(a=>{const late=overdue(a.due);return`<div class="row">
+      <div class="ava ava-sm" style="background:${SB[a.subj]||'#f3f4f6'}">${a.e}</div>
+      <div class="row-left">
+        <div class="row-title">${a.title}</div>
+        <div class="row-sub" style="color:${late?'var(--red)':'var(--ink3)'}">${late?'เลยกำหนดแล้ว!':a.due}</div>
+      </div>
+      <button class="btn btn-xs ${late?'btn-amber':'btn-primary'}" onclick="openSubModal(${a.id})">ส่ง</button>
+    </div>`;}).join('')}
+  </div>`:''}
+  ${announcements[0]?`
+  <div class="section-label">ประกาศล่าสุด</div>
+  <div class="card card-body" style="border-left:3px solid var(--amber)">
+    <div style="font-size:22px;margin-bottom:6px">${announcements[0].e}</div>
+    <div style="font-weight:700;font-size:14px">${announcements[0].title}</div>
+    <div style="font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.7">${announcements[0].body}</div>
+  </div>`:''}`;
+}
+
+/* ── S ASSIGNMENTS ── */
+function sAssignments(){
+  const mySubs=submissions.filter(s=>s.sid===ME.id);
+  return assignments.map(a=>{
+    const mySub=mySubs.find(s=>s.aid===a.id),sc=mySub?gScore(mySub.id):null,late=overdue(a.due);
+    return`<div class="card card-body" style="margin-bottom:10px">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="width:48px;height:48px;border-radius:var(--r12);background:${SC[a.subj]||'#5b5ef4'};display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">${a.e}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:15px;margin-bottom:4px">${a.title}</div>
+          <div style="margin-bottom:8px">${subjChip(a.subj)}</div>
+          <div style="font-size:13px;color:var(--ink2)">${a.desc}</div>
+          <div style="font-size:12px;font-weight:600;color:${late&&!mySub?'var(--red)':'var(--ink3)'};margin-top:8px">📅 ${a.due}${late?' (เลยแล้ว)':''} · ⭐ ${a.max}</div>
+          ${mySub?`<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            ${statusTag(mySub.status)}
+            ${sc?`<span style="font-weight:800;color:var(--green);font-size:14px">✓ ${sc.score}/${a.max}</span>`:''}
+            ${sc?.comment?`<div style="font-size:13px;color:var(--primary);width:100%;margin-top:6px;background:var(--primary-dim);border-radius:var(--r8);padding:7px 10px">💬 ${sc.comment}</div>`:''}
+          </div>`:`<div style="margin-top:12px"><button class="btn btn-sm ${late?'btn-amber':'btn-primary'}" onclick="openSubModal(${a.id})">ส่งงาน</button></div>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── S SCORES / GRADES ── */
+function sScores(){
+  const{tot,max,pct,grade,bySubj,stSubs}=getStudentGradeData(ME.id);
+  const mySubs=stSubs.map(s=>({...s,a:gAssign(s.aid),sc:gScore(s.id)}));
+  return`
+  <!-- Grade Hero -->
+  <div style="background:${grade.bg};border:2px solid ${grade.color}30;border-radius:var(--r20);padding:28px 20px;margin-bottom:16px;text-align:center">
+    <div style="font-size:52px;margin-bottom:8px" class="float">${grade.emoji}</div>
+    <div style="font-size:56px;font-weight:900;color:${grade.color};line-height:1">${grade.label}</div>
+    <div style="font-size:16px;font-weight:700;color:${grade.color};margin-top:4px">GPA ${grade.grade}</div>
+    <div style="margin:14px 0 6px">
+      <div class="prog" style="height:8px;background:${grade.color}20"><div class="prog-fill" style="width:${pct}%;background:${grade.color}"></div></div>
+    </div>
+    <div style="font-size:14px;font-weight:600;color:${grade.color}">${tot}/${max} คะแนน · ${pct}%</div>
+  </div>
+  <!-- Per subject -->
+  ${Object.keys(bySubj).length>0?`
+  <div class="section-label">เกรดแต่ละวิชา</div>
+  <div class="card card-body" style="margin-bottom:14px">
+    ${Object.entries(bySubj).map(([subj,d])=>{const sp=d.max?Math.round(d.tot/d.max*100):0,sg=calcGrade(sp);return`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="width:36px;height:36px;border-radius:var(--r8);background:${SB[subj]||'#f3f4f6'};display:flex;align-items:center;justify-content:center;font-size:18px">📘</div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:14px">${subj}</div>
+        <div class="prog" style="margin-top:5px"><div class="prog-fill" style="width:${sp}%;background:${sg.color}"></div></div>
+      </div>
+      <div style="text-align:center;background:${sg.bg};border-radius:var(--r8);padding:5px 10px">
+        <div style="font-weight:900;font-size:15px;color:${sg.color}">${sg.label}</div>
+        <div style="font-size:10px;color:var(--ink3)">GPA ${sg.grade}</div>
+      </div>
+    </div>`;}).join('')}
+  </div>`:''}
+  <!-- Per assignment -->
+  <div class="section-label">รายละเอียดคะแนน</div>
+  ${mySubs.length===0?`<div style="text-align:center;padding:40px;color:var(--ink3)"><div style="font-size:48px;margin-bottom:10px">📭</div><div style="font-weight:600">ยังไม่มีงานส่ง</div></div>`:''}
+  ${mySubs.map(s=>{const ratio=s.sc&&s.a?s.sc.score/s.a.max:0,sg=calcGrade(Math.round(ratio*100));return`
+  <div class="card card-body" style="margin-bottom:10px">
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div class="ava ava-sm" style="background:${SB[s.a?.subj]||'#f3f4f6'}">${s.a?.e||'📄'}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px">${s.a?.title}</div>
+        <div style="font-size:12px;color:var(--ink3)">${s.a?.subj}</div>
+        ${s.sc?.comment?`<div style="font-size:13px;color:var(--primary);margin-top:6px;background:var(--primary-dim);border-radius:var(--r8);padding:7px 10px">💬 ${s.sc.comment}</div>`:''}
+      </div>
+      <div style="text-align:center;flex-shrink:0">
+        ${s.sc?`
+        <div style="font-size:22px;font-weight:900;color:${sg.color}">${s.sc.score}</div>
+        <div style="font-size:11px;color:var(--ink3)">/${s.a?.max}</div>
+        <span class="tag" style="background:${sg.bg};color:${sg.color};margin-top:4px">${sg.label}</span>
+        `:statusTag('pending')}
+      </div>
+    </div>
+  </div>`;}).join('')}`;
+}
+
+/* ── S EXAM ── */
+function sExam(){
+  const{grandTotal,grandMax,overallPct,grade,details,subjectCount}=getStudentExamSummary(ME.id);
+  return`
+  <!-- Hero -->
+  ${grade?`
+  <div style="background:${grade.bg};border:2px solid ${grade.color}30;border-radius:var(--r20);padding:24px 20px;margin-bottom:16px;text-align:center">
+    <div style="font-size:48px;margin-bottom:8px" class="float">${grade.emoji}</div>
+    <div style="font-size:48px;font-weight:900;color:${grade.color};line-height:1">${grade.label}</div>
+    <div style="font-size:16px;font-weight:700;color:${grade.color};margin-top:4px">GPA ${grade.grade}</div>
+    <div style="margin:12px 0 6px">
+      <div class="prog" style="height:8px;background:${grade.color}20"><div class="prog-fill" style="width:${overallPct}%;background:${grade.color}"></div></div>
+    </div>
+    <div style="font-size:13px;font-weight:600;color:${grade.color}">${grandTotal}/${grandMax} · ${overallPct}%</div>
+  </div>`:
+  `<div class="card card-body" style="text-align:center;padding:30px;margin-bottom:16px;color:var(--ink3)">
+    <div style="font-size:48px;margin-bottom:10px">📋</div>
+    <div style="font-weight:600">ยังไม่มีคะแนนสอบ</div>
+    <div style="font-size:13px;margin-top:4px">รอครูกรอกคะแนนให้นะครับ</div>
+  </div>`}
+
+  <!-- Score breakdown per subject -->
+  <div class="section-label">คะแนนแยกวิชา</div>
+  ${SUBJECTS.map(subj=>{
+    const d=details[subj];
+    if(!d.hasData)return`
+    <div class="card card-body" style="margin-bottom:8px;display:flex;align-items:center;gap:12px">
+      <div>${subjChip(subj)}</div>
+      <div style="flex:1;font-size:13px;color:var(--ink3)">ยังไม่มีคะแนน</div>
+    </div>`;
+    const g=calcGrade(d.pct??0);
+    return`<div class="card card-body" style="margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div>${subjChip(subj)}</div>
+        <div style="flex:1"></div>
+        <div style="text-align:center;background:${g.bg};border-radius:var(--r8);padding:5px 12px">
+          <div style="font-weight:900;font-size:16px;color:${g.color}">${g.label}</div>
+          <div style="font-size:10px;color:${g.color}">GPA ${g.grade}</div>
+        </div>
+      </div>
+      <!-- 3 columns -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        ${[
+          {l:'📋 คะแนนเก็บ',v:d.keep,max:EXAM_CONFIG.keepMax,c:'var(--primary)',bg:'var(--primary-dim)'},
+          {l:'📄 กลางภาค',  v:d.mid, max:EXAM_CONFIG.midMax,  c:'var(--amber)', bg:'var(--amber-dim)'},
+          {l:'📋 ปลายภาค',  v:d.final,max:EXAM_CONFIG.finalMax,c:'var(--red)',   bg:'var(--red-dim)'},
+        ].map(x=>`<div style="background:${x.v!==null?x.bg:'var(--surface2)'};border-radius:var(--r12);padding:10px;text-align:center">
+          <div style="font-size:10px;font-weight:700;color:${x.v!==null?x.c:'var(--ink3)'};margin-bottom:4px">${x.l}</div>
+          <div style="font-weight:900;font-size:20px;color:${x.v!==null?x.c:'var(--ink3)'}">${x.v??'—'}</div>
+          <div style="font-size:10px;color:var(--ink3)">/${x.max}</div>
+          ${x.v!==null?`<div class="prog" style="margin-top:6px"><div class="prog-fill" style="width:${Math.round(x.v/x.max*100)}%;background:${x.c}"></div></div>`:''}
+        </div>`).join('')}
+      </div>
+      <!-- total -->
+      <div style="margin-top:10px;padding:10px 12px;background:${g.bg};border-radius:var(--r8);display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:700;font-size:14px;color:${g.color}">รวม</span>
+        <span style="font-weight:900;font-size:18px;color:${g.color}">${d.total}/${EXAM_CONFIG.totalMax} (${d.pct}%)</span>
+      </div>
+    </div>`;
+  }).join('')}`;
+}
+
+/* ── S ATTENDANCE ── */
+function sAttendance(){
+  const myAtt=attendance.filter(a=>a.sid===ME.id);
+  const prs=myAtt.filter(a=>a.status==='present').length;
+  const pct=myAtt.length?Math.round(prs/myAtt.length*100):0;
+  const good=pct>=80;
+  return`
+  <div style="background:${good?'linear-gradient(135deg,#16a34a,#22c55e)':'linear-gradient(135deg,#dc2626,#ef4444)'};border-radius:var(--r20);padding:30px 20px;margin-bottom:16px;text-align:center">
+    <div style="font-size:48px;margin-bottom:10px" class="float">${good?'🌟':'😅'}</div>
+    <div style="font-size:52px;font-weight:900;color:#fff;line-height:1">${pct}%</div>
+    <div style="color:rgba(255,255,255,.85);font-weight:600;margin-top:6px">มาเรียน ${prs}/${myAtt.length} วัน</div>
+    ${!good?`<div style="background:rgba(0,0,0,.15);border-radius:var(--r8);padding:8px 14px;margin-top:10px;font-size:13px;color:#fff">⚠️ ต้องมาเรียนให้มากขึ้นนะ!</div>`:''}
+  </div>
+  ${myAtt.sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`
+  <div class="card card-body" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-weight:600;font-size:14px">📅 ${a.date}</div>
+      ${a.note?`<div style="font-size:12px;color:var(--ink3);margin-top:2px">${a.note}</div>`:''}
+    </div>
+    ${statusTag(a.status==='late'?'late_att':a.status)}
+  </div>`).join('')}`;
+}
+
+/* ── S ANNOUNCEMENTS ── */
+function sAnnouncements(){return announcements.map(a=>`
+  <div class="card card-body" style="border-left:3px solid var(--amber);margin-bottom:10px">
+    <div style="font-size:26px;margin-bottom:8px">${a.e}</div>
+    <div style="font-weight:700;font-size:15px">${a.title}</div>
+    <div style="font-size:12px;color:var(--ink3);margin:4px 0 10px">📅 ${a.at}</div>
+    <div style="font-size:14px;color:var(--ink2);line-height:1.8">${a.body}</div>
+  </div>`).join('')}
+
+/* ── SUBMIT MODAL ── */
+let _subFile='';
+function openSubModal(aid){
+  const a=gAssign(aid);if(!a)return;
+  _subFile='';const late=overdue(a.due);
+  openModal('📤','var(--green-dim)','ส่งงาน',`
+    <div style="background:${SB[a.subj]||'var(--surface2)'};border-radius:var(--r12);padding:14px;margin-bottom:16px;border:1px solid var(--border)">
+      <div style="font-size:26px;margin-bottom:6px">${a.e}</div>
+      <div style="font-weight:700;font-size:15px">${a.title}</div>
+      <div style="font-size:13px;color:var(--ink3)">📅 ${a.due} · ⭐ ${a.max} คะแนน</div>
+    </div>
+    <div class="field"><label class="field-label">แนบไฟล์ *</label>
+      <div class="file-drop" id="fdrop" onclick="pickFile(${aid})">
+        <div id="fdrop-inner">
+          <div style="font-size:36px;margin-bottom:8px">📎</div>
+          <div style="font-weight:600;color:var(--ink3)">แตะเพื่อเลือกไฟล์</div>
+          <div style="font-size:12px;color:var(--ink3);margin-top:4px">PDF / Word / รูปภาพ</div>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label class="field-label">หมายเหตุ</label><textarea class="inp" id="sub-note" placeholder="บอกอะไรครูได้เลย..."></textarea></div>
+    ${late?`<div class="tag tag-amber" style="display:flex;width:100%;margin-bottom:14px">⏰ เลยกำหนดแล้ว จะบันทึกว่า "ส่งช้า"</div>`:''}
+    <button class="btn btn-green" id="sub-btn" disabled onclick="doSub(${aid})">ส่งงาน</button>`);
+}
+function pickFile(aid){
+  _subFile=`homework_${aid}_${ME.first_name}.pdf`;
+  document.getElementById('fdrop').classList.add('picked');
+  document.getElementById('fdrop-inner').innerHTML=`<div style="font-size:36px;margin-bottom:8px">📄</div><div style="font-weight:700;color:var(--green)">${_subFile}</div><div style="font-size:12px;color:var(--ink3);margin-top:4px">แตะเพื่อเปลี่ยน</div>`;
+  const b=document.getElementById('sub-btn');if(b){b.disabled=false}
+}
+async function doSub(aid){
+  if(!_subFile){toast('กรุณาเลือกไฟล์ก่อน');return}
+  const a=gAssign(aid),late=overdue(a.due),note=document.getElementById('sub-note').value;
+  const newSub={id:submissions.length+1,aid,sid:ME.id,file:_subFile,note,at:new Date().toLocaleString('th-TH'),status:late?'late':'submitted'};
+  submissions=submissions.filter(s=>!(s.aid===aid&&s.sid===ME.id));submissions.push(newSub);
+  await sendToSheets('save_submission',{student_firstname:ME.first_name,student_lastname:ME.last_name,student_no:ME.student_no,assignment_title:a.title,subject:a.subj,file_path:_subFile,note,submitted_at:newSub.at,status:newSub.status});
+  closeModal();gotoStudent('assignments');toast(late?'ส่งงานแล้ว (ส่งช้า)':'ส่งงานสำเร็จ! 🎉','ok');
+}
+</script>
+</body>
+</html>
